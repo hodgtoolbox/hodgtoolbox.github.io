@@ -1002,7 +1002,8 @@ function closeViewer(){closeModal('viewerBg');document.getElementById('viewerCan
 // A daily check reads Menards' Ray's List for the Hodgkins store and saves it as hodgkins.json next to this page.
 // Items that are not on the Hodgkins Building Materials list go to Sold out (hidden now, removed for good after 7 days).
 // Building materials listings that are on Ray's List but not here show as "Needs bin tag" cards.
-var FEED_URL='hodgkins.json';
+// The check may still save to the site's previous address, so both copies are read and the newer one is used.
+var FEED_URLS=['hodgkins.json','https://cashtillo.github.io/rays-list/hodgkins.json'];
 var FEED_STORE_ID=3206;
 var FEED_MAX_AGE_DAYS=3;     // an older check removes nothing
 var UPLOAD_GRACE_DAYS=2;     // a fresh upload is never removed before Menards has had time to post it
@@ -1121,11 +1122,14 @@ function planStarted(f,listings,now){
   return order.map(function(k){return bySku[k];});
 }
 async function loadFeed(){
-  try{
-    var r=await fetch(FEED_URL+'?t='+Date.now(),{cache:'no-store'});
-    if(!r.ok)return null;
-    return await r.json();
-  }catch(e){return null;}
+  var got=await Promise.all(FEED_URLS.map(async function(u){
+    var c=new AbortController(),tm=setTimeout(function(){c.abort();},8000);
+    try{
+      var r=await fetch(u+'?t='+Date.now(),{cache:'no-store',signal:c.signal});
+      return r.ok?await r.json():null;
+    }catch(e){return null;}finally{clearTimeout(tm);}
+  }));
+  return got.filter(Boolean).sort(function(a,b){return feedCheckedMs(b)-feedCheckedMs(a);})[0]||null;
 }
 async function syncWithFeed(){
   feed=await loadFeed();

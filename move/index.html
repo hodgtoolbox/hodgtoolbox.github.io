@@ -5,7 +5,7 @@
 <style>body{background:#0a1222;color:#e9eef7;font:17px/1.5 system-ui,-apple-system,sans-serif;margin:0;display:grid;place-items:center;min-height:100vh}main{max-width:460px;padding:24px}h1{font-size:28px;line-height:1.15;margin:0 0 10px}p{margin:0 0 14px;color:#c3cee2}.b{display:block;width:100%;min-height:52px;border:0;border-radius:10px;background:#2563eb;color:#fff;font:600 17px/1 inherit;font-family:inherit;cursor:pointer;margin:18px 0 6px}a{color:#93c5fd}.s{display:inline-flex;min-height:44px;align-items:center}:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}</style></head><body><main><h1 id="t">Bringing your saved work over</h1><p id="m" role="status">Keep both tabs open for a moment.</p><a class="s" href="../">Go to HODG ToolBox</a></main>
 <script>
 const OLD='https://cashtillo.github.io',$=i=>document.getElementById(i);
-const PLAIN=['roofcalc.v1','sidingcalc.v1','bannerHidden','decking-guest-list','decking-cost-code'],MERGE=['bidroomSaves','soldOut','raysRetired'],STORES=['listings','pdfs'];
+const PLAIN=['roofcalc.v1','sidingcalc.v1','bannerHidden','decking-guest-list','decking-cost-code'],MERGE=['bidroomSaves','soldOut','raysRetired','raysGone','raysKeep'],STORES=['listings','pdfs'];
 const parse=v=>{try{const o=JSON.parse(v);return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return{}}};
 function db(){return new Promise((ok,no)=>{const r=indexedDB.open('RaysListDB',3);r.onupgradeneeded=e=>{const d=e.target.result;STORES.forEach(s=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:'id'})})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 // Nothing already saved here is overwritten
@@ -15,6 +15,10 @@ async function save(x){
   MERGE.forEach(k=>{if(typeof ls[k]!=='string')return;const a=parse(ls[k]),b=parse(localStorage.getItem(k));
     Object.keys(a).forEach(n=>{if(!(n in b))b[n]=a[n];else if(k==='bidroomSaves'&&JSON.stringify(b[n])!==JSON.stringify(a[n])&&!((n+' (old site)') in b))b[n+' (old site)']=a[n]});
     localStorage.setItem(k,JSON.stringify(b))});
+  // An item kept on purpose stays visible, even if this site hid it before the move
+  const keep=parse(ls.raysKeep),gone=parse(localStorage.getItem('raysGone')),sold=parse(localStorage.getItem('soldOut'));let ch=0;
+  Object.keys(gone).forEach(i=>{if(gone[i]&&keep[gone[i].sku]){delete gone[i];delete sold[i];ch=1}});
+  if(ch){localStorage.setItem('raysGone',JSON.stringify(gone));localStorage.setItem('soldOut',JSON.stringify(sold))}
   if(STORES.some(s=>(x.idb&&x.idb[s]||[]).length)){
     const d=await db();
     await new Promise((ok,no)=>{const t=d.transaction(STORES,'readwrite');STORES.forEach(s=>{const o=t.objectStore(s);(x.idb[s]||[]).forEach(v=>{if(v&&v.id!=null){const g=o.get(v.id);g.onsuccess=()=>{if(g.result===undefined)o.put(v)}}})});t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)});

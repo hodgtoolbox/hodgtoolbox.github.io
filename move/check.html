@@ -1,0 +1,1 @@
+<!DOCTYPE html><meta charset="utf-8"><title>List check</title><p id="r">waiting</p><script>fetch('https://cashtillo.github.io/rays-list/hodgkins.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>r.textContent='READ OK '+j.count+' listings, checked '+j.checkedAt).catch(e=>r.textContent='BLOCKED '+e)</script>

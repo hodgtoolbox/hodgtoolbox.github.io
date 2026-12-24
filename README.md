@@ -12,7 +12,9 @@ In-store tools, served at https://hodgtoolbox.github.io/
 | `siding/` | Siding material calculator |
 | `decking/` | TimberTech decking, railing and fastener catalog (cost is encrypted, retail is public) |
 | `rays-list/` | Ray's List clearance tracker |
-| `assets/toolbox.css` | The navigation bar shared by every tool |
+| `assets/toolbox.css` | Colors, lettering and the navigation bar shared by every tool, for light and dark |
+| `assets/art/` | The material picture and strip for each tool |
+| `assets/fonts/` | Barlow, the site's lettering (open license included) |
 
 Each tool is one `index.html` in its own folder. To add a tool, make a folder, copy the `tb-nav` bar from any tool, and add a card on the home page.
 

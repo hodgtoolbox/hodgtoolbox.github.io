@@ -5,13 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bidroom Estimating Tool</title>
 <meta name="claude:search" content="A contractor estimating tool: enter SKU, retail, cost and quantity per line to see totals, profit and GMP percent with color coding, cut prices to a target with a smart price reducer, save and load jobs, import items from a PDF estimate, and print a quote. Navy page with a white worksheet card.">
-<meta name="theme-color" content="#0a1222">
+<meta name="theme-color" content="#17222a">
+<link rel="preload" href="../assets/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/barlow-semi-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/toolbox.css">
 <style>
-  :root { color-scheme: dark; --bg:#0a1222; --surface:#111c33; --border:#23345a; --muted:#9aabc7; --navy:#0f1d3a; --green:#009b3a; --green-d:#007d2f; --blue:#2563eb; --line:#e3e8ef; --ink:#1b2333; --sub:#5b6576; }
+  :root{--bg:var(--t-bg);--surface:var(--t-sheet);--border:var(--t-line);--muted:var(--t-soft);--navy:var(--t-ink);--green:var(--t-goodfill);--green-d:var(--t-good);--blue:var(--t-fill);--line:var(--t-line);--ink:var(--t-ink);--sub:var(--t-soft)}
   * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
-  body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); min-height: 100vh; color: var(--ink); overflow-x: clip; }
+  body { font: 15px/1.5 var(--t-font); background: var(--bg); min-height: 100vh; color: var(--ink); overflow-x: clip; }
   button, input, select { font: inherit; }
-  button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+  button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid var(--t-act); outline-offset: 2px; }
 
   /* Top bar */
   
@@ -19,7 +22,7 @@
   
 
   .page { padding: 20px 16px 48px; }
-  .card { background: #fff; border-radius: 16px; width: 100%; max-width: 1040px; margin: 0 auto; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.45); }
+  .card { background: var(--t-sheet); border-radius: 16px; width: 100%; max-width: 1040px; margin: 0 auto; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.45); }
   .header { background: var(--navy); color: #fff; padding: 22px 24px 18px; border-bottom: 4px solid var(--green); }
   .header h1 { font-size: 22px; font-weight: 700; }
   .header p { font-size: 14px; color: #b9c6de; margin-top: 4px; }
@@ -27,51 +30,51 @@
 
   /* Job bar */
   .job-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-  .job-name-input { flex: 1 1 220px; height: 44px; padding: 0 12px; border: 1.5px solid #cfd6e1; border-radius: 8px; font-size: 16px; color: var(--ink); background: #fff; }
+  .job-name-input { flex: 1 1 220px; height: 44px; padding: 0 12px; border: 1.5px solid var(--t-line); border-radius: 8px; font-size: 16px; color: var(--ink); background: var(--t-sheet); }
   .job-name-input:focus, .saved-select:focus { outline: none; border-color: var(--blue); }
-  .saved-select { flex: 1 1 200px; height: 44px; padding: 0 10px; border: 1.5px solid #cfd6e1; border-radius: 8px; font-size: 15px; background: #fff; color: var(--ink); max-width: 320px; }
+  .saved-select { flex: 1 1 200px; height: 44px; padding: 0 10px; border: 1.5px solid var(--t-line); border-radius: 8px; font-size: 15px; background: var(--t-sheet); color: var(--ink); max-width: 320px; }
   .btn { height: 44px; padding: 0 16px; border-radius: 8px; border: 0; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
   .btn-save { background: var(--green); color: #fff; }
   .btn-save:hover { background: var(--green-d); }
-  .btn-del-saved { background: #fff; color: #b42318; border: 1.5px solid #f0c4c0; }
-  .btn-del-saved:hover { background: #fff3f2; }
+  .btn-del-saved { background: var(--t-sheet); color: var(--t-bad); border: 1.5px solid var(--t-bad); }
+  .btn-del-saved:hover { background: var(--t-badbg); }
   .job-name-print { display: none; }
 
   /* Legend */
   .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
   .legend-item { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--sub); }
   .legend-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
-  .dot-green { background: #d4edda; border: 2px solid #1b7a1b; }
-  .dot-orange { background: #fff3cd; border: 2px solid #b26a00; }
-  .dot-red { background: #ffe0e0; border: 2px solid #c0392b; }
+  .dot-green { background: var(--t-goodbg); border: 2px solid var(--t-good); }
+  .dot-orange { background: var(--t-warnbg); border: 2px solid var(--t-warn); }
+  .dot-red { background: var(--t-badbg); border: 2px solid var(--t-bad); }
 
   /* Table */
   .table-wrap { overflow-x: auto; margin-bottom: 16px; border: 1px solid var(--line); border-radius: 10px; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  thead th { background: #f4f6fa; padding: 10px 8px; text-align: left; font-size: 12px; font-weight: 700; color: var(--sub); border-bottom: 1px solid var(--line); white-space: nowrap; }
+  thead th { background: var(--t-inset); padding: 10px 8px; text-align: left; font-size: 12px; font-weight: 700; color: var(--sub); border-bottom: 1px solid var(--line); white-space: nowrap; }
   thead th:last-child { width: 44px; }
-  tbody tr { border-bottom: 1px solid #eef1f5; }
+  tbody tr { border-bottom: 1px solid var(--t-line); }
   tbody tr:last-child { border-bottom: 0; }
   tbody td { padding: 6px 8px; vertical-align: middle; }
-  tbody tr.gmp-green { background: #f3fbf5; }
-  tbody tr.gmp-orange { background: #fffaf0; }
-  tbody tr.gmp-red { background: #fff6f6; }
-  tbody tr.gmp-green td.gmp-cell { color: #1b7a1b; font-weight: 700; }
-  tbody tr.gmp-orange td.gmp-cell { color: #b26a00; font-weight: 700; }
-  tbody tr.gmp-red td.gmp-cell { color: #c0392b; font-weight: 700; }
-  .input-cell { border: 1px solid #d3d9e3; border-radius: 6px; padding: 0 8px; height: 38px; font-size: 15px; width: 100%; min-width: 72px; color: var(--ink); background: #fff; }
+  tbody tr.gmp-green { background: var(--t-goodbg); }
+  tbody tr.gmp-orange { background: var(--t-warnbg); }
+  tbody tr.gmp-red { background: var(--t-badbg); }
+  tbody tr.gmp-green td.gmp-cell { color: var(--t-good); font-weight: 700; }
+  tbody tr.gmp-orange td.gmp-cell { color: var(--t-warn); font-weight: 700; }
+  tbody tr.gmp-red td.gmp-cell { color: var(--t-bad); font-weight: 700; }
+  .input-cell { border: 1px solid var(--t-line); border-radius: 6px; padding: 0 8px; height: 38px; font-size: 15px; width: 100%; min-width: 72px; color: var(--ink); background: var(--t-sheet); }
   .input-cell:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
   .sku-input { min-width: 96px; }
-  .calc-cell { color: #3b4557; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .del-btn { background: none; border: 0; color: #a0a9b8; cursor: pointer; font-size: 20px; width: 40px; height: 40px; border-radius: 8px; display: grid; place-items: center; margin: 0 auto; }
-  .del-btn:hover { color: #c0392b; background: #fdecea; }
+  .calc-cell { color: var(--t-soft); font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .del-btn { background: none; border: 0; color: var(--t-soft); cursor: pointer; font-size: 20px; width: 40px; height: 40px; border-radius: 8px; display: grid; place-items: center; margin: 0 auto; }
+  .del-btn:hover { color: var(--t-bad); background: var(--t-badbg); }
 
   /* Buttons row */
   .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
   .add-btn { background: var(--green); color: #fff; }
   .add-btn:hover { background: var(--green-d); }
-  .clear-btn { background: #fff; border: 1.5px solid #cfd6e1; color: var(--sub); }
-  .clear-btn:hover { border-color: #a9b4c4; color: var(--ink); }
+  .clear-btn { background: var(--t-sheet); border: 1.5px solid var(--t-line); color: var(--sub); }
+  .clear-btn:hover { border-color: var(--t-line); color: var(--ink); }
   .btn-print { background: var(--navy); color: #fff; }
   .btn-print:hover { background: #1b2d55; }
   .btn-import { background: var(--blue); color: #fff; }
@@ -79,60 +82,60 @@
   .btn-import:disabled { opacity: .7; cursor: wait; }
 
   /* Reducer */
-  .reducer-box { background: #f6f8fb; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 20px; }
+  .reducer-box { background: var(--t-inset); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 20px; }
   .reducer-box h3 { font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 10px; }
   .reducer-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .reducer-label { font-size: 14px; color: var(--sub); white-space: nowrap; }
-  .reducer-input { border: 1.5px solid #cfd6e1; border-radius: 8px; height: 44px; padding: 0 12px; font-size: 16px; width: 140px; color: var(--ink); background: #fff; }
+  .reducer-input { border: 1.5px solid var(--t-line); border-radius: 8px; height: 44px; padding: 0 12px; font-size: 16px; width: 140px; color: var(--ink); background: var(--t-sheet); }
   .reducer-input:focus { outline: none; border-color: var(--blue); }
   .reduce-btn { background: var(--navy); color: #fff; }
   .reduce-btn:hover { background: #1b2d55; }
-  .undo-btn { background: #fff; border: 1.5px solid #cfd6e1; color: var(--sub); }
-  .reducer-msg { font-size: 14px; color: #157a36; font-weight: 600; margin-top: 8px; display: none; }
-  .reducer-msg.error { color: #c0392b; }
+  .undo-btn { background: var(--t-sheet); border: 1.5px solid var(--t-line); color: var(--sub); }
+  .reducer-msg { font-size: 14px; color: var(--t-good); font-weight: 600; margin-top: 8px; display: none; }
+  .reducer-msg.error { color: var(--t-bad); }
 
   /* Summary */
   .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .summary-box { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
   .summary-box h3, .rebate-box h3 { font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
-  .rebate-box h3 { color: #157a36; }
-  .sum-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 7px 0; font-size: 15px; border-bottom: 1px solid #f0f2f6; }
+  .rebate-box h3 { color: var(--t-good); }
+  .sum-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 7px 0; font-size: 15px; border-bottom: 1px solid var(--t-line); }
   .sum-row:last-child { border-bottom: none; }
   .sum-row .sl { color: var(--sub); }
   .sum-row .sv { font-weight: 600; font-variant-numeric: tabular-nums; }
   .sum-row.highlight .sl { font-weight: 700; color: var(--ink); font-size: 16px; }
   .sum-row.highlight .sv { font-weight: 800; color: var(--navy); font-size: 19px; }
-  .rebate-box { background: #f1faf4; border: 2px solid var(--green); border-radius: 12px; padding: 16px 18px; }
-  .rebate-box .sum-row.highlight .sv { color: #157a36; }
-  .delivery-input { border: 1.5px solid #cfd6e1; border-radius: 6px; height: 36px; padding: 0 8px; font-size: 15px; width: 110px; text-align: right; color: var(--ink); background: #fff; }
-  .note { font-size: 13px; color: #7a8496; margin-top: 6px; }
+  .rebate-box { background: var(--t-goodbg); border: 2px solid var(--green); border-radius: 12px; padding: 16px 18px; }
+  .rebate-box .sum-row.highlight .sv { color: var(--t-good); }
+  .delivery-input { border: 1.5px solid var(--t-line); border-radius: 6px; height: 36px; padding: 0 8px; font-size: 15px; width: 110px; text-align: right; color: var(--ink); background: var(--t-sheet); }
+  .note { font-size: 13px; color: var(--t-soft); margin-top: 6px; }
 
   /* Dialogs and toast */
   .overlay { position: fixed; inset: 0; background: rgba(5,10,20,.7); z-index: 2000; display: none; align-items: flex-start; justify-content: center; padding: 40px 16px; overflow: auto; }
   .overlay.open { display: flex; }
-  .dialog { background: #fff; border-radius: 14px; width: 100%; max-width: 400px; padding: 22px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  .dialog { background: var(--t-sheet); border-radius: 14px; width: 100%; max-width: 400px; padding: 22px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
   .dialog p { font-size: 16px; color: var(--ink); margin-bottom: 18px; }
   .dialog-btns { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
-  .btn-cancel { background: #f1f3f7; color: #3b4557; border: 1px solid #d3d9e3; }
+  .btn-cancel { background: var(--t-inset); color: var(--t-soft); border: 1px solid var(--t-line); }
   .btn-ok { background: var(--navy); color: #fff; }
-  .btn-ok.danger { background: #c0392b; }
+  .btn-ok.danger { background: var(--t-bad); }
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 12px); background: #0f1d3a; color: #fff; border: 1px solid #2c4170; padding: 12px 18px; border-radius: 10px; font-size: 15px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 3000; max-width: calc(100% - 32px); }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
   /* PDF import modal */
   .pdf-modal-overlay { position: fixed; inset: 0; background: rgba(5,10,20,.7); z-index: 2000; display: flex; align-items: flex-start; justify-content: center; padding: 40px 16px; overflow: auto; }
-  .pdf-modal { background: #fff; border-radius: 14px; width: 100%; max-width: 640px; padding: 22px; }
+  .pdf-modal { background: var(--t-sheet); border-radius: 14px; width: 100%; max-width: 640px; padding: 22px; }
   .pdf-modal h2 { margin: 0 0 4px; font-size: 18px; color: var(--ink); }
   .pdf-modal .sub { font-size: 14px; color: var(--sub); margin: 0 0 14px; }
-  .pdf-raw { background: #f4f6fa; border-radius: 8px; padding: 10px; font-size: 12px; font-family: ui-monospace, "SF Mono", Menlo, monospace; max-height: 140px; overflow: auto; color: #4a5568; white-space: pre-wrap; margin-bottom: 14px; border: 1px solid var(--line); }
+  .pdf-raw { background: var(--t-inset); border-radius: 8px; padding: 10px; font-size: 12px; font-family: ui-monospace, "SF Mono", Menlo, monospace; max-height: 140px; overflow: auto; color: var(--t-soft); white-space: pre-wrap; margin-bottom: 14px; border: 1px solid var(--line); }
   .pdf-items-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 12px; }
-  .pdf-items-table th { text-align: left; padding: 6px 8px; background: #f4f6fa; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--sub); }
-  .pdf-items-table td { padding: 4px 8px; border-bottom: 1px solid #eef1f5; }
-  .pdf-items-table input { border: 1px solid #d3d9e3; border-radius: 6px; height: 38px; padding: 0 8px; font-size: 15px; }
-  .pdf-x { background: none; border: 0; color: #c0392b; cursor: pointer; font-size: 18px; width: 40px; height: 40px; border-radius: 8px; }
-  .pdf-add { font-size: 14px; background: none; border: 1.5px solid var(--green); color: #157a36; border-radius: 8px; height: 40px; padding: 0 14px; cursor: pointer; font-weight: 600; }
+  .pdf-items-table th { text-align: left; padding: 6px 8px; background: var(--t-inset); border-bottom: 1px solid var(--line); font-size: 12px; color: var(--sub); }
+  .pdf-items-table td { padding: 4px 8px; border-bottom: 1px solid var(--t-line); }
+  .pdf-items-table input { border: 1px solid var(--t-line); border-radius: 6px; height: 38px; padding: 0 8px; font-size: 15px; }
+  .pdf-x { background: none; border: 0; color: var(--t-bad); cursor: pointer; font-size: 18px; width: 40px; height: 40px; border-radius: 8px; }
+  .pdf-add { font-size: 14px; background: none; border: 1.5px solid var(--green); color: var(--t-good); border-radius: 8px; height: 40px; padding: 0 14px; cursor: pointer; font-weight: 600; }
   .pdf-modal-btns { display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
-  .pdf-cancel { background: #f1f3f7; border: 1px solid #d3d9e3; color: #3b4557; }
+  .pdf-cancel { background: var(--t-inset); border: 1px solid var(--t-line); color: var(--t-soft); }
   .pdf-load { background: var(--green); color: #fff; }
 
   /* Phone layout: each line item becomes a small card */
@@ -186,7 +189,65 @@
     .note { display: none; }
   }
 </style>
-<link rel="stylesheet" href="../assets/toolbox.css"><script src="../assets/toolbox.js" defer></script>
+<script src="../assets/toolbox.js" defer></script>
+<style>
+:root{--t-strip:url(art/strip-bidroom.svg)}
+@media screen{
+.page{padding:28px 20px 56px}
+.card{background:none;box-shadow:none;border-radius:0;max-width:1160px;overflow:visible}
+.header{background:none;color:var(--t-ink);border:0;padding:0 0 16px}
+.header h1{font:700 clamp(32px,4.4vw,42px)/1.05 var(--t-head)}
+.header p{font-size:17px;color:var(--t-soft)}
+.body{background:var(--t-sheet);border:1px solid var(--t-line);border-radius:6px;padding:20px}
+.btn,.job-name-input,.saved-select,.reducer-input{border-radius:6px}
+.job-name-input,.saved-select,.reducer-input,.input-cell,.delivery-input{border:1px solid color-mix(in srgb,var(--t-soft) 60%,var(--t-line))}
+.btn{font-size:16px}
+.btn-save,.add-btn,.btn-import,.pdf-load{background:var(--t-fill)}
+.btn-save:hover,.add-btn:hover,.btn-import:hover,.pdf-load:hover{background:var(--t-fill2)}
+.btn-print,.btn-import,.reduce-btn,.clear-btn,.undo-btn,.btn-del-saved{background:var(--t-sheet);color:var(--t-ink);border:1px solid var(--t-line)}
+.btn-print:hover,.btn-import:hover,.reduce-btn:hover,.clear-btn:hover,.undo-btn:hover{background:var(--t-hover)}
+.btn-del-saved{color:var(--t-bad)}
+.btn-ok{background:var(--t-fill)}.btn-ok.danger{background:var(--t-badfill)}
+.legend-item{font-size:15px}
+.legend-dot{border-width:1.5px}
+.table-wrap{border-radius:6px}
+table{font-size:16px}
+thead th{font:600 15px/1.2 var(--t-head)}
+.input-cell{font-size:16px;height:42px}
+.calc-cell{font-weight:600;color:var(--t-ink)}
+tbody tr{border-color:var(--t-line)}
+tbody tr.gmp-none{background:none}
+td.gmp-cell{font:700 18px/1 var(--t-head)}
+tbody tr.gmp-none td.calc-cell{color:var(--t-soft);font:400 16px/1.3 var(--t-font)}
+.reducer-box{border:0;border-radius:6px;background:var(--t-inset)}
+.reducer-box h3,.summary-box h3,.rebate-box h3{font:700 21px/1.2 var(--t-head)}
+.reducer-label,.sum-row{font-size:16px}
+.summary-box,.rebate-box{border:1px solid var(--t-line);border-radius:6px}
+.rebate-box{border-color:transparent}
+.sum-row.highlight .sl{font-size:18px}
+.sum-row.highlight .sv{font:700 28px/1.1 var(--t-head);color:var(--t-ink)}
+.note{font-size:14px}
+.dialog,.pdf-modal{border-radius:8px;color:var(--t-ink)}
+.toast{background:var(--t-ink);color:var(--t-bg);border:0;border-radius:6px}
+}
+@media print{
+/* every column fits the sheet */
+#itemTable{table-layout:fixed}
+#itemTable th{white-space:normal!important;font-size:9.5px}
+#itemTable .input-cell{width:100%!important;min-width:0!important;-moz-appearance:textfield;appearance:textfield}
+#itemTable .input-cell::-webkit-inner-spin-button{-webkit-appearance:none}
+#itemTable td,#itemTable td.calc-cell,.sum-row .sl{color:#000!important;font-family:var(--t-font)!important}
+#itemTable .input-cell::placeholder{color:transparent}
+}
+@media screen and (max-width:680px){
+.page{padding:18px 12px 40px}.body{padding:14px}
+#itemTable td::before{font:400 13px/1.5 var(--t-font)!important;color:var(--t-soft)}
+#itemTable td.calc-cell{font-size:16px}
+#itemTable tr:not(.gmp-none) td.gmp-cell{font:700 18px/1.3 var(--t-head)}
+#itemTable td.gmp-cell::before{font:400 13px/1.5 var(--t-font)}
+#itemTable tr{border-radius:6px}
+}
+</style>
 </head>
 <body>
 
@@ -275,7 +336,7 @@
       <div class="rebate-box">
         <h3>11% Menards Rebate</h3>
         <div class="sum-row"><span class="sl">Subtotal (Retail)</span><span class="sv" id="r-subtotal">$0.00</span></div>
-        <div class="sum-row"><span class="sl">Rebate (11%)</span><span class="sv" id="r-rebate" style="color:#c0392b">$0.00</span></div>
+        <div class="sum-row"><span class="sl">Rebate (11%)</span><span class="sv" id="r-rebate" style="color:var(--t-bad)">$0.00</span></div>
         <div class="sum-row highlight"><span class="sl">After Rebate</span><span class="sv" id="r-after">$0.00</span></div>
         <div class="note">Rebate applies to the retail subtotal only.</div>
       </div>
@@ -396,7 +457,8 @@
     return { discount, totalRetail, totalCost, profit, gmp };
   }
 
-  function gmpClass(gmp) {
+  function gmpClass(gmp, retail) {
+    if (!(retail > 0)) return 'gmp-none';   // nothing priced yet
     if (gmp > 20) return 'gmp-green';
     if (gmp >= 10) return 'gmp-orange';
     return 'gmp-red';
@@ -407,7 +469,7 @@
     tbody.innerHTML = '';
     rows.forEach(row => {
       const c = calcRow(row);
-      const cls = gmpClass(c.gmp);
+      const cls = gmpClass(c.gmp, c.totalRetail || parseFloat(row.retail));
       const tr = document.createElement('tr');
       tr.className = cls;
       tr.dataset.id = row.id;
@@ -432,7 +494,7 @@
     const row = rows.find(r => r.id === id);
     if (!row) return;
     const c = calcRow(row);
-    const cls = gmpClass(c.gmp);
+    const cls = gmpClass(c.gmp, c.totalRetail || parseFloat(row.retail));
     const tr = input.closest('tr');
     tr.className = cls;
     document.getElementById('disc-'+id).textContent = fmt(c.discount);
@@ -446,7 +508,7 @@
   function updateRowColors() {
     rows.forEach(row => {
       const c = calcRow(row);
-      const cls = gmpClass(c.gmp);
+      const cls = gmpClass(c.gmp, c.totalRetail || parseFloat(row.retail));
       const tr = document.querySelector(`tr[data-id="${row.id}"]`);
       if (tr) tr.className = cls;
     });
@@ -877,7 +939,7 @@ function parseMenardsText(text) {
 function renderPDFItems() {
   const tbody = document.getElementById('pdfItemsBody');
   if (_pdfItems.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="3" style="padding:10px;color:#c0392b;font-size:14px;">No items detected. Check the preview above or add rows by hand.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="3" style="padding:10px;color:var(--t-bad);font-size:14px;">No items detected. Check the preview above or add rows by hand.</td></tr>';
     return;
   }
   tbody.innerHTML = _pdfItems.map((item, i) =>

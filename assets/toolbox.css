@@ -1,10 +1,27 @@
-/* Tool Boxes shared navigation -- one bar on every tool */
-.tb-nav{background:#0a1222;border-bottom:1px solid #23345a;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;position:relative;z-index:60}
-.tb-nav .tb-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:4px;padding:4px 8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+/* HODG ToolBox: colors, lettering and the bar shared by every tool.
+   Change a color here and it changes everywhere. Each color is light-dark(light, dark). */
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600 800;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-semi-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:700 800;font-display:swap;src:url(fonts/barlow-semi-condensed-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:light dark;
+--t-bg:light-dark(#e4e9ea,#1a2329);--t-sheet:light-dark(#fff,#243039);--t-inset:light-dark(#f2f5f6,#1d272e);--t-hover:light-dark(#dbe3e8,#30404b);
+--t-line:light-dark(#c5ced4,#3d4d59);--t-ink:light-dark(#17222a,#edf2f4);--t-soft:light-dark(#4a5964,#b4c1c9);
+--t-act:light-dark(#1b55b5,#8fb8ff);--t-fill:light-dark(#1b55b5,#2a66cc);--t-fill2:light-dark(#154592,#3570d4);--t-actbg:light-dark(#dce7f9,#243c5e);
+--t-good:light-dark(#146b36,#74d99e);--t-goodbg:light-dark(#e2f3e8,#1c3b2c);--t-goodfill:light-dark(#17753c,#1d7d43);
+--t-warn:light-dark(#824600,#ffcb8c);--t-warnbg:light-dark(#fff0d8,#3c2e18);
+--t-bad:light-dark(#ae251c,#ffa097);--t-badbg:light-dark(#fde9e7,#44261f);--t-badfill:light-dark(#b3261e,#b83228);
+--t-tag:#ffcf33;--t-tagink:#211b05;--t-wood:light-dark(#8a4b1f,#e9b67c);--t-bar:light-dark(#17222a,#11181c);
+--t-font:Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--t-head:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif}
+::placeholder{color:var(--t-soft);opacity:.85}
+@media print{:root{color-scheme:light}}
+.tb-nav{background:var(--t-bar);font:600 17px/1.2 var(--t-head);position:relative;z-index:60;color:#fff}
+.tb-nav::after{content:"";display:block;height:12px;background:var(--t-strip) 0 0/240px 12px repeat-x}
+.tb-nav .tb-in{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:2px;padding:2px 8px 0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .tb-nav .tb-in::-webkit-scrollbar{display:none}
-.tb-nav a{flex:none;color:#9aabc7;text-decoration:none;white-space:nowrap;padding:0 12px;min-height:44px;display:inline-flex;align-items:center;border-radius:8px}
-.tb-nav a:hover,.tb-nav a:focus-visible{color:#fff;background:#16233f}
-.tb-nav a:focus-visible{outline:3px solid #3b82f6;outline-offset:-3px}
-.tb-nav a.tb-home{color:#e9eef7;font-weight:800;margin-right:4px}
-.tb-nav a[aria-current=page]{color:#fff;background:#16233f;box-shadow:inset 0 -3px 0 #3b82f6}
+.tb-nav a{flex:none;color:#c3cfd6;text-decoration:none;white-space:nowrap;padding:0 11px;min-height:46px;display:inline-flex;align-items:center;border-bottom:4px solid transparent}
+.tb-nav a:hover{color:#fff;border-color:#5d707c}
+.tb-nav a:focus-visible{outline:3px solid #8fb8ff;outline-offset:-3px}
+.tb-nav a.tb-home{color:#fff;font-weight:700;font-size:20px;margin-right:6px;border-color:transparent}
+.tb-nav a[aria-current=page]{color:#fff;border-color:#fff}
 @media print{.tb-nav{display:none!important}}

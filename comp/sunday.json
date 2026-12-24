@@ -1,0 +1,485 @@
+{
+ "date": "2026-12-20",
+ "items": [
+  {
+   "sku": "1311248",
+   "desc": "1/2 x 4 x 12 Lightweight Drywall",
+   "men": 22.32,
+   "cat": "drywall",
+   "mbq": "34",
+   "mbp": "20.09",
+   "hd": {
+    "match": "SPEC 141156",
+    "price": 23.52,
+    "bq": "34",
+    "bp": "17.64",
+    "note": "USG Sheetrock UltraLight Tough 1/2x4x12; not in stock at Countryside (36 at Chicago Ridge)",
+    "kind": "spec"
+   },
+   "low": {
+    "match": "SPEC 1002998870",
+    "price": 21.58,
+    "bq": "",
+    "bp": "",
+    "note": "CertainTeed Easi-Lite 1/2x4x12 (volume not shown in carousel); also Gold Bond High Strength LITE 50000134 $24.38, 34+ 15% off ($20.72)",
+    "kind": "spec"
+   }
+  },
+  {
+   "sku": "1311580",
+   "desc": "1/2 x 4 x 8 ToughRock Basement Board Drywall (Georgia-Pacific)",
+   "men": 14.99,
+   "cat": "drywall",
+   "mbq": "",
+   "mbp": "",
+   "hd": {
+    "match": "NO MATCH",
+    "price": null,
+    "bq": "",
+    "bp": "",
+    "note": "No ToughRock (Georgia-Pacific) at HD; nearest USG UltraLight Mold Tough 1/2x4x8 $16.50 (34+ $14.03)",
+    "kind": "none"
+   },
+   "low": {
+    "match": "NO MATCH",
+    "price": null,
+    "bq": "",
+    "bp": "",
+    "note": "No ToughRock mold board listed; nearest CertainTeed M2Tech 1/2x4x8 $16.58",
+    "kind": "none"
+   }
+  },
+  {
+   "sku": "1311303",
+   "desc": "5/8 x 4 x 12 Type X Fire-Rated Drywall",
+   "men": 23.52,
+   "cat": "drywall",
+   "mbq": "26",
+   "mbp": "21.17",
+   "hd": {
+    "match": "SPEC 14211011312",
+    "price": 25.97,
+    "bq": "26",
+    "bp": "19.48",
+    "note": "USG Sheetrock Firecode X 5/8x4x12; not in stock at Countryside (241 at Darien)",
+    "kind": "spec"
+   },
+   "low": {
+    "match": "SPEC 640332",
+    "price": 23.52,
+    "bq": "26",
+    "bp": "17.64",
+    "note": "CertainTeed 5/8x4x12 Type X; 26+ 25% off; 78 available at Chicago",
+    "kind": "spec"
+   }
+  },
+  {
+   "sku": "1311256",
+   "desc": "1/2 x 4 x 8 Mold and Moisture Resistant Drywall",
+   "men": 16.5,
+   "cat": "drywall",
+   "mbq": "34",
+   "mbp": "14.85",
+   "hd": {
+    "match": "SPEC 14302111708",
+    "price": 16.5,
+    "bq": "34",
+    "bp": "14.03",
+    "note": "USG Sheetrock UltraLight Mold Tough 1/2x4x8; 467 in stock Countryside",
+    "kind": "spec"
+   },
+   "low": {
+    "match": "SPEC 640353",
+    "price": 16.58,
+    "bq": "34",
+    "bp": "14.09",
+    "note": "CertainTeed M2Tech 1/2x4x8 mold/moisture; 34+ 15% off; 212 available at Chicago",
+    "kind": "spec"
+   }
+  },
+  {
+   "sku": "1021075",
+   "desc": "2 x 4 x 6 ft Framing Lumber (SPF, kiln dried)",
+   "men": 2.89,
+   "cat": "lumber",
+   "mbq": "",
+   "mbp": "",
+   "hd": {
+    "match": "NO MATCH",
+    "price": null,
+    "bq": "",
+    "bp": "",
+    "note": "No untreated 2x4x6 framing at HD; only treated 2x4x6 (WeatherShield $5.38) or 2x4x96 stud $3.78",
+    "kind": "none"
+   },
+   "low": {
+    "match": "NO MATCH",
+    "price": null,
+    "bq": "",
+    "bp": "",
+    "note": "No untreated 2x4x6 in Lowe's 2x4 results (8 ft and treated only)",
+    "kind": "none"
+   }
+  },
+  {
+   "sku": "1021017",
+   "desc": "2 x 4 x 8 ft Premium Construction/Framing Lumber",
+   "men": 4.15,
+   "cat": "lumber",
+   "mbq": "50",
+   "mbp": "3.74",
+   "hd": {
+    "match": "SPEC 058449",
+    "price": 3.78,
+    "bq": "50",
+    "bp": "3.40",
+    "note": "2x4x96 in #2 Premium KD-HT Stud; 516 in stock Countryside",
+    "kind": "spec"
+   },
+   "low": {
+    "match": "SPEC 5014776459",
+    "price": 4.65,
+    "bq": "",
+    "bp": "",
+    "note": "Interfor 2x4x96 KD #2 Premium (volume not shown in carousel)",
+    "kind": "spec"
+   }
+  },
+  {
+   "sku": "1021745",
+   "desc": "2 x 6 x 6 ft Construction/Framing Lumber",
+   "men": 5.49,
+   "cat": "lumber",
+   "mbq": "",
+   "mbp": "",
+   "hd": {
+    "match": "NO MATCH",
+    "price": null,
+    "bq": "",
+    "bp": "",
+    "note": "No untreated 2x6x6 at HD; nearest 2x6x8 Premium SPF 96032 $6.48 (35+ $5.83)",
+    "kind": "none"
+   },
+   "low": {
+    "match": "NO MATCH",
+    "price": null,
+    "bq": "",
+    "bp": "",
+    "note": "No untreated 2x6x6 in Lowe's 2x6 results",
+    "kind": "none"
+   }
+  },
+  {
+   "sku": "1111024",
+   "desc": "AC2 2 x 6 x 8 ft #2 Prime Ground Contact Green Pressure Treated",
+   "men": 9.2,
+   "cat": "lumber",
+   "mbq": "64",
+   "mbp": "9.16",
+   "hd": {
+    "match": "SPEC 2311255",
+    "price": 10.28,
+    "bq": "32",
+    "bp": "9.25",
+    "note": "WeatherShield 2x6x8 No.2 Prime ground contact SYP; not in stock at Countryside (177 at Broadview)",
+    "kind": "spec"
+   },
+   "low": {
+    "match": "ALT 4564606",
+    "price": 10.18,
+    "bq": "64",
+    "bp": "9.16",
+    "note": "Severe Weather 2x6x8 #2 Prime SYP treated is ABOVE ground (not ground contact); 64+ 10% off; no GC 2x6x8 found",
+    "kind": "alt"
+   }
+  },
+  {
+   "sku": "1324120",
+   "desc": "ProTRAK 3-5/8 in x 10 ft 25-Gauge Interior Steel Track (PTNB-362X10)",
+   "men": 7.85,
+   "cat": "metal studs",
+   "mbq": "",
+   "mbp": "",
+   "hd": {
+    "match": "362PDT125-15 (H)",
+    "price": 9.68,
+    "bq": "30",
+    "bp": "6.78",
+    "note": "ClarkDietrich ProTRAK 25 3-5/8 x 10 ft; 199 in stock Countryside",
+    "kind": "exact"
+   },
+   "low": {
+    "match": "191492",
+    "price": 9.68,
+    "bq": "60",
+    "bp": "7.26",
+    "note": "ProTRAK 3-5/8 x 10 ft 25 ga; 60+ 25% off; 121 available at Chicago",
+    "kind": "exact"
+   }
+  },
+  {
+   "sku": "1324114",
+   "desc": "ProSTUD 3-5/8 in x 8 ft 25-Gauge Interior Steel Stud (PSTN-362x8)",
+   "men": 6.32,
+   "cat": "metal studs",
+   "mbq": "",
+   "mbp": "",
+   "hd": {
+    "match": "362PDS125-15",
+    "price": 8.68,
+    "bq": "30",
+    "bp": "6.08",
+    "note": "ClarkDietrich ProSTUD 25 3-5/8 x 8 ft; 179 in stock Countryside",
+    "kind": "exact"
+   },
+   "low": {
+    "match": "3369228",
+    "price": 8.68,
+    "bq": "",
+    "bp": "",
+    "note": "ProSTUD 3-5/8 x 96 in 25 ga (Lowe's item page id; volume not shown in carousel)",
+    "kind": "exact"
+   }
+  },
+  {
+   "sku": "1324126",
+   "desc": "ProTRAK 3-5/8 in x 10 ft 20-Gauge Interior Steel Track (PTEB-362X10)",
+   "men": 9.25,
+   "cat": "metal studs",
+   "mbq": "",
+   "mbp": "",
+   "hd": {
+    "match": "NO MATCH",
+    "price": null,
+    "bq": "",
+    "bp": "",
+    "note": "ProTRAK 20 EQ 3-5/8x10 not listed; only ProTRAK 33mil 3-5/8x10 (362PDT125-33, no price shown) and ProSTUD 20 3-5/8x8 stud $10.18",
+    "kind": "none"
+   },
+   "low": {
+    "match": "211466",
+    "price": 11.68,
+    "bq": "30",
+    "bp": "8.18",
+    "note": "Dietrich ProTRAK 3-5/8 x 10 ft 20 ga; 30+ 30% off; 218 available at Chicago",
+    "kind": "exact"
+   }
+  },
+  {
+   "sku": "1324100",
+   "desc": "ProSTUD 1-5/8 in x 8 ft 25-Gauge Interior Steel Stud (PSTN-162x8)",
+   "men": 6.12,
+   "cat": "metal studs",
+   "mbq": "",
+   "mbp": "",
+   "hd": {
+    "match": "162PDS125-15",
+    "price": 6.68,
+    "bq": "30",
+    "bp": "4.68",
+    "note": "ClarkDietrich ProSTUD 25 1-5/8 x 8 ft; 226 in stock Countryside",
+    "kind": "exact"
+   },
+   "low": {
+    "match": "3369410",
+    "price": 5.98,
+    "bq": "",
+    "bp": "",
+    "note": "Dietrich ProSTUD 1-5/8 x 96 in 25 ga (Lowe's item page id; volume not shown in carousel)",
+    "kind": "exact"
+   }
+  },
+  {
+   "sku": "1231098",
+   "desc": "1/2 x 4 x 8 4-Ply Plywood Rated Sheathing",
+   "men": 26.76,
+   "cat": "plywood/osb",
+   "mbq": "70",
+   "mbp": "24.08",
+   "hd": {
+    "match": "SPEC 915378",
+    "price": 33.4,
+    "bq": "70",
+    "bp": "30.06",
+    "note": "Fir 15/32 4x8 CDX 4-ply; 35 in stock Countryside",
+    "kind": "spec"
+   },
+   "low": {
+    "match": "NO MATCH",
+    "price": null,
+    "bq": "",
+    "bp": "",
+    "note": "Only pressure-treated 15/32 CDX ($50.98) in Lowe's plywood sheathing results",
+    "kind": "none"
+   }
+  },
+  {
+   "sku": "1242854",
+   "desc": "3/4 x 4 x 8 Square Edge OSB",
+   "men": 21.2,
+   "cat": "plywood/osb",
+   "mbq": "42",
+   "mbp": "19.08",
+   "hd": {
+    "match": "SPEC 651940",
+    "price": 21.2,
+    "bq": "42",
+    "bp": "19.08",
+    "note": "Blue Ribbon 23/32 4x8 OSB; 44 in stock Countryside",
+    "kind": "spec"
+   },
+   "low": {
+    "match": "ALT 637367",
+    "price": 21.3,
+    "bq": "42",
+    "bp": "20.24",
+    "note": "23/32 4x8 T&G OSB subfloor (Menards item is square edge); 42+ 5% off; 157 available at Chicago",
+    "kind": "alt"
+   }
+  },
+  {
+   "sku": "1242825",
+   "desc": "5/8 x 4 x 8 OSB",
+   "men": 19.98,
+   "cat": "plywood/osb",
+   "mbq": "48",
+   "mbp": "18.98",
+   "hd": {
+    "match": "SPEC 691459",
+    "price": 19.98,
+    "bq": "48",
+    "bp": "18.98",
+    "note": "Blue Ribbon 19/32 4x8 OSB; 68 in stock Countryside",
+    "kind": "spec"
+   },
+   "low": {
+    "match": "SPEC 1000068919",
+    "price": 19.98,
+    "bq": "",
+    "bp": "",
+    "note": "19/32 4x8 square OSB subfloor (Lowe's item page id; volume not shown in carousel)",
+    "kind": "spec"
+   }
+  },
+  {
+   "sku": "1231014",
+   "desc": "3/8 x 4 x 8 Plywood Rated Sheathing",
+   "men": 23.61,
+   "cat": "plywood/osb",
+   "mbq": "90",
+   "mbp": "21.25",
+   "hd": {
+    "match": "NO MATCH",
+    "price": null,
+    "bq": "",
+    "bp": "",
+    "note": "No 11/32 or 3/8 CDX sheathing listed; nearest Plytanium 11/32 BC sanded 721715 $33.33 (higher grade)",
+    "kind": "none"
+   },
+   "low": {
+    "match": "NO MATCH",
+    "price": null,
+    "bq": "",
+    "bp": "",
+    "note": "No 3/8 or 11/32 untreated sheathing plywood in Lowe's results",
+    "kind": "none"
+   }
+  },
+  {
+   "sku": "1513189",
+   "desc": "Owens Corning TruDefinition Duration Designer Sand Dune Shingles (32.8 sq ft)",
+   "men": 43.66,
+   "cat": "roofing",
+   "mbq": "",
+   "mbp": "",
+   "hd": {
+    "match": "NO MATCH",
+    "price": null,
+    "bq": "",
+    "bp": "",
+    "note": "Duration Designer Sand Dune not listed; other Duration colors $45.97, 39+ $41.37",
+    "kind": "none"
+   },
+   "low": {
+    "match": "TDSD",
+    "price": 41.98,
+    "bq": "",
+    "bp": "",
+    "note": "OC TruDefinition Duration Designer Sand Dune; pickup est. Jan 5 (not in stock)",
+    "kind": "exact"
+   }
+  },
+  {
+   "sku": "1511827",
+   "desc": "Owens Corning WeatherLock G 3 ft x 66.7 ft Ice and Water Barrier (200 sq ft)",
+   "men": 114.0,
+   "cat": "roofing",
+   "mbq": "",
+   "mbp": "",
+   "hd": {
+    "match": "AA10",
+    "price": 114.0,
+    "bq": "",
+    "bp": "",
+    "note": "OC WeatherLock G 200 sq ft; pickup unavailable at Countryside (delivery only)",
+    "kind": "exact"
+   },
+   "low": {
+    "match": "NO MATCH",
+    "price": null,
+    "bq": "",
+    "bp": "",
+    "note": "WeatherLock G not in Lowe's Owens Corning WeatherLock results",
+    "kind": "none"
+   }
+  },
+  {
+   "sku": "1513176",
+   "desc": "Owens Corning TruDefinition Duration Brownwood Shingles (32.8 sq ft) (DU04)",
+   "men": 42.66,
+   "cat": "roofing",
+   "mbq": "39",
+   "mbp": "41.37",
+   "hd": {
+    "match": "TD23",
+    "price": 45.97,
+    "bq": "39",
+    "bp": "41.37",
+    "note": "OC TruDefinition Duration Brownwood; not at Countryside, 4 at Chicago Ridge",
+    "kind": "exact"
+   },
+   "low": {
+    "match": "3428108",
+    "price": 45.98,
+    "bq": "",
+    "bp": "",
+    "note": "OC TruDefinition Duration Brownwood (Lowe's item page id); min qty 39 shown; no volume discount shown",
+    "kind": "exact"
+   }
+  },
+  {
+   "sku": "1511910",
+   "desc": "Owens Corning Starter Strip Plus Shingles (105 lin ft)",
+   "men": 54.97,
+   "cat": "roofing",
+   "mbq": "",
+   "mbp": "",
+   "hd": {
+    "match": "SSPL",
+    "price": 59.97,
+    "bq": "",
+    "bp": "",
+    "note": "OC Starter Strip Plus 105 lf; unavailable at Countryside",
+    "kind": "exact"
+   },
+   "low": {
+    "match": "SSPL",
+    "price": 48.08,
+    "bq": "",
+    "bp": "",
+    "note": "OC Starter Strip Plus 105 lf; pickup unavailable at Chicago (delivery tomorrow)",
+    "kind": "exact"
+   }
+  }
+ ]
+}

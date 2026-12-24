@@ -8,6 +8,7 @@ In-store tools, served at https://hodgtoolbox.github.io/
 | `bidroom/` | Bidroom estimating tool |
 | `bidroom/bidroom-template.xlsx` | Bidroom template spreadsheet (moved from the Nardsulator repo) |
 | `quote/` | Quote calculator (tax 10.25%, 11% rebate) |
+| `comp/` | Price comp against Home Depot and Lowe's. `sunday.json` is the weekly comp |
 | `roofing/` | Roofing material calculator |
 | `siding/` | Siding material calculator |
 | `decking/` | TimberTech decking, railing and fastener catalog (cost is encrypted, retail is public) |

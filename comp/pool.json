@@ -1,0 +1,293 @@
+{
+ "note": "Items take turns. Each week takes the next few from every category, starting the week of \"start\".",
+ "start": "2026-12-27",
+ "take": {
+  "drywall": 3,
+  "lumber": 5,
+  "metal studs": 3,
+  "plywood/osb": 4,
+  "roofing": 5
+ },
+ "items": [
+  {
+   "sku": "1311223",
+   "desc": "1/2 x 4 x 8 Lightweight Drywall",
+   "cat": "drywall"
+  },
+  {
+   "sku": "1311206",
+   "desc": "3/8 x 4 x 8 Standard Drywall",
+   "cat": "drywall"
+  },
+  {
+   "sku": "1311259",
+   "desc": "5/8 x 4 x 8 Mold and Moisture Resistant Type X Drywall",
+   "cat": "drywall"
+  },
+  {
+   "sku": "1311235",
+   "desc": "1/2 x 4 x 10 Lightweight Drywall",
+   "cat": "drywall"
+  },
+  {
+   "sku": "1311248",
+   "desc": "1/2 x 4 x 12 Lightweight Drywall",
+   "cat": "drywall"
+  },
+  {
+   "sku": "1311256",
+   "desc": "1/2 x 4 x 8 Mold and Moisture Resistant Drywall",
+   "cat": "drywall"
+  },
+  {
+   "sku": "1311303",
+   "desc": "5/8 x 4 x 12 Type X Fire-Rated Drywall",
+   "cat": "drywall"
+  },
+  {
+   "sku": "1311580",
+   "desc": "1/2 x 4 x 8 ToughRock Basement Board Drywall (Georgia-Pacific)",
+   "cat": "drywall"
+  },
+  {
+   "sku": "1021101",
+   "desc": "2 x 4 x 8 ft Construction/Framing Lumber",
+   "cat": "lumber"
+  },
+  {
+   "sku": "1110834",
+   "desc": "AC2 2 x 4 x 12 ft #2 Prime Ground Contact Green Pressure Treated",
+   "cat": "lumber"
+  },
+  {
+   "sku": "1021761",
+   "desc": "2 x 6 x 10 ft Construction/Framing Lumber",
+   "cat": "lumber"
+  },
+  {
+   "sku": "1112201",
+   "desc": "AC2 4 x 4 x 6 ft #2 Ground Contact Green Pressure Treated Timber",
+   "cat": "lumber"
+  },
+  {
+   "sku": "1021897",
+   "desc": "2 x 8 x 10 ft Construction/Framing Lumber",
+   "cat": "lumber"
+  },
+  {
+   "sku": "1021114",
+   "desc": "2 x 4 x 10 ft Construction/Framing Lumber",
+   "cat": "lumber"
+  },
+  {
+   "sku": "1110850",
+   "desc": "AC2 2 x 4 x 16 ft #2 Prime Ground Contact Green Pressure Treated",
+   "cat": "lumber"
+  },
+  {
+   "sku": "1112434",
+   "desc": "AC2 4 x 6 x 10 ft #2 Ground Contact Green Pressure Treated Timber",
+   "cat": "lumber"
+  },
+  {
+   "sku": "1110805",
+   "desc": "AC2 2 x 4 x 6 ft #2 Prime Ground Contact Green Pressure Treated",
+   "cat": "lumber"
+  },
+  {
+   "sku": "1111008",
+   "desc": "AC2 2 x 6 x 4 ft #2 Prime Ground Contact Green Pressure Treated",
+   "cat": "lumber"
+  },
+  {
+   "sku": "1112418",
+   "desc": "AC2 4 x 6 x 6 ft #2 Ground Contact Green Pressure Treated Timber",
+   "cat": "lumber"
+  },
+  {
+   "sku": "1021017",
+   "desc": "2 x 4 x 8 ft Premium Construction/Framing Lumber",
+   "cat": "lumber"
+  },
+  {
+   "sku": "1111024",
+   "desc": "AC2 2 x 6 x 8 ft #2 Prime Ground Contact Green Pressure Treated",
+   "cat": "lumber"
+  },
+  {
+   "sku": "1021075",
+   "desc": "2 x 4 x 6 ft Framing Lumber (SPF, kiln dried)",
+   "cat": "lumber"
+  },
+  {
+   "sku": "1021745",
+   "desc": "2 x 6 x 6 ft Construction/Framing Lumber",
+   "cat": "lumber"
+  },
+  {
+   "sku": "1324106",
+   "desc": "ProSTUD 2-1/2 in x 8 ft 25-Gauge Interior Steel Stud (PSTN-25x8)",
+   "cat": "metal studs"
+  },
+  {
+   "sku": "1324112",
+   "desc": "ProTRAK 2-1/2 in x 10 ft 25-Gauge Interior Steel Track (PTNB-25x10)",
+   "cat": "metal studs"
+  },
+  {
+   "sku": "1324104",
+   "desc": "ProTRAK 1-5/8 in x 10 ft 25-Gauge Interior Steel Track (PTNB-162x10)",
+   "cat": "metal studs"
+  },
+  {
+   "sku": "1324110",
+   "desc": "ProSTUD 2-1/2 in x 10 ft 25-Gauge Interior Steel Stud (PSTN-25x10)",
+   "cat": "metal studs"
+  },
+  {
+   "sku": "1324114",
+   "desc": "ProSTUD 3-5/8 in x 8 ft 25-Gauge Interior Steel Stud (PSTN-362x8)",
+   "cat": "metal studs"
+  },
+  {
+   "sku": "1324120",
+   "desc": "ProTRAK 3-5/8 in x 10 ft 25-Gauge Interior Steel Track (PTNB-362X10)",
+   "cat": "metal studs"
+  },
+  {
+   "sku": "1324100",
+   "desc": "ProSTUD 1-5/8 in x 8 ft 25-Gauge Interior Steel Stud (PSTN-162x8)",
+   "cat": "metal studs"
+  },
+  {
+   "sku": "1324126",
+   "desc": "ProTRAK 3-5/8 in x 10 ft 20-Gauge Interior Steel Track (PTEB-362X10)",
+   "cat": "metal studs"
+  },
+  {
+   "sku": "1242728",
+   "desc": "7/16 x 4 x 8 OSB",
+   "cat": "plywood/osb"
+  },
+  {
+   "sku": "1242867",
+   "desc": "3/4 x 4 x 8 Sturd-I-Floor Tongue and Groove OSB Subfloor",
+   "cat": "plywood/osb"
+  },
+  {
+   "sku": "1251910",
+   "desc": "1/4 x 4 x 8 Underlayment Plywood",
+   "cat": "plywood/osb"
+  },
+  {
+   "sku": "1242809",
+   "desc": "1/2 x 4 x 8 OSB",
+   "cat": "plywood/osb"
+  },
+  {
+   "sku": "1242826",
+   "desc": "5/8 x 4 x 8 Sturd-I-Floor Tongue and Groove OSB Subfloor",
+   "cat": "plywood/osb"
+  },
+  {
+   "sku": "1231098",
+   "desc": "1/2 x 4 x 8 4-Ply Plywood Rated Sheathing",
+   "cat": "plywood/osb"
+  },
+  {
+   "sku": "1242825",
+   "desc": "5/8 x 4 x 8 OSB",
+   "cat": "plywood/osb"
+  },
+  {
+   "sku": "1242854",
+   "desc": "3/4 x 4 x 8 Square Edge OSB",
+   "cat": "plywood/osb"
+  },
+  {
+   "sku": "1231014",
+   "desc": "3/8 x 4 x 8 Plywood Rated Sheathing",
+   "cat": "plywood/osb"
+  },
+  {
+   "sku": "1513127",
+   "desc": "Owens Corning Oakridge Onyx Black Shingles (32.8 sq ft) (HK01)",
+   "cat": "roofing"
+  },
+  {
+   "sku": "1511789",
+   "desc": "#15 Felt 3 ft x 144 ft Roofing Underlayment (432 sq ft)",
+   "cat": "roofing"
+  },
+  {
+   "sku": "1513004",
+   "desc": "Owens Corning Supreme 3-Tab Shingles (33.3 sq ft)",
+   "cat": "roofing"
+  },
+  {
+   "sku": "1511829",
+   "desc": "Atlas WeatherMaster 200 3 ft x 65 ft Ice and Water Barrier (195 sq ft)",
+   "cat": "roofing"
+  },
+  {
+   "sku": "1513130",
+   "desc": "Owens Corning Oakridge Driftwood Shingles (32.8 sq ft) (HK30)",
+   "cat": "roofing"
+  },
+  {
+   "sku": "1511802",
+   "desc": "#30 Felt 3 ft x 72 ft Roofing Underlayment (216 sq ft)",
+   "cat": "roofing"
+  },
+  {
+   "sku": "1513091",
+   "desc": "Owens Corning Oakridge Brownwood Shingles (32.8 sq ft) (HK04)",
+   "cat": "roofing"
+  },
+  {
+   "sku": "1511808",
+   "desc": "Owens Corning ProArmor 42 in x 286 ft Synthetic Underlayment (1,000 sq ft)",
+   "cat": "roofing"
+  },
+  {
+   "sku": "1513114",
+   "desc": "Owens Corning Oakridge Desert Tan Shingles (32.8 sq ft) (HK11)",
+   "cat": "roofing"
+  },
+  {
+   "sku": "1511837",
+   "desc": "Tarco Leak Barrier PS200 High Temperature Ice and Water Barrier (200 sq ft)",
+   "cat": "roofing"
+  },
+  {
+   "sku": "1511811",
+   "desc": "Atlas Summit 48 in x 250 ft Synthetic Underlayment (1,000 sq ft)",
+   "cat": "roofing"
+  },
+  {
+   "sku": "1513171",
+   "desc": "Owens Corning Oakridge Teak Shingles (32.8 sq ft)",
+   "cat": "roofing"
+  },
+  {
+   "sku": "1513176",
+   "desc": "Owens Corning TruDefinition Duration Brownwood Shingles (32.8 sq ft) (DU04)",
+   "cat": "roofing"
+  },
+  {
+   "sku": "1511827",
+   "desc": "Owens Corning WeatherLock G 3 ft x 66.7 ft Ice and Water Barrier (200 sq ft)",
+   "cat": "roofing"
+  },
+  {
+   "sku": "1511910",
+   "desc": "Owens Corning Starter Strip Plus Shingles (105 lin ft)",
+   "cat": "roofing"
+  },
+  {
+   "sku": "1513189",
+   "desc": "Owens Corning TruDefinition Duration Designer Sand Dune Shingles (32.8 sq ft)",
+   "cat": "roofing"
+  }
+ ]
+}

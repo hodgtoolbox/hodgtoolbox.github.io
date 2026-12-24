@@ -57,6 +57,10 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--t-fill);flex:none
 .lk{border:0;background:none;color:var(--t-act);font-weight:600;padding:0 14px 0 0;min-height:44px;cursor:pointer}
 .good{color:var(--t-good);font-weight:600}.warn{color:var(--t-warn);font-weight:600}
 .wk{margin-top:20px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.seg button{min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--t-line);background:var(--t-sheet);font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--t-fill);border-color:var(--t-fill);color:#fff}
+.ct td{padding:18px 10px 6px;font:700 21px/1.1 var(--t-head);border-bottom:2px solid var(--t-line)}
 .wkbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:12px 0}
 .wkbar input[type=search]{flex:1 1 240px;width:auto}
 .wkbar label{display:flex;gap:8px;align-items:center;min-height:44px;color:var(--t-ink);font-size:16px;cursor:pointer}
@@ -84,11 +88,13 @@ details p{font-size:15.5px;color:var(--t-soft);margin-bottom:6px;overflow-wrap:a
 .acts .btn{flex:1 1 auto}
 .bars{gap:6px 9px}
 thead{display:none}
-tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 8px;border-bottom:1px solid var(--t-line);padding:12px 0}
+tr.ct{display:block;padding:14px 0 6px;border-bottom:2px solid var(--t-line)}.ct td{padding:0;border:0}
+tr:not(.ct){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 8px;border-bottom:1px solid var(--t-line);padding:12px 0}
 td{border:0;padding:0}td:first-child,td:last-child{grid-column:1/-1}
 td[data-s]::before{content:attr(data-s);display:block;font-size:14px;color:var(--t-soft)}
 }
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
+[hidden]{display:none!important}
 @media print{body{background:#fff;color:#000;font-size:10.5pt}.page,.toast{display:none!important}.prn{display:block}.prn h1{font-size:18pt}.prn table{margin-top:8pt}.prn tr{display:table-row}.prn thead{display:table-header-group}.prn th,.prn td{display:table-cell;border-bottom:1px solid #999;padding:5pt 4pt;font-size:10pt;color:#000}}
 </style>
 </head>
@@ -113,7 +119,8 @@ td[data-s]::before{content:attr(data-s);display:block;font-size:14px;color:var(-
 </div>
 <section class="box wk" id="wk" hidden>
   <h2 id="wkT"></h2><p class="none" id="wkN"></p>
-  <div class="wkbar"><input type="search" id="q" placeholder="Search item or SKU" aria-label="Search the weekly comp"><label><input type="checkbox" id="vol"> Compare volume prices</label><label><input type="checkbox" id="beat"> Only where we're higher</label></div>
+  <div class="seg" id="seg" role="group" aria-label="Which list"></div>
+  <div class="wkbar"><input type="search" id="q" placeholder="Search item or SKU" aria-label="Search the weekly comp"><label class="pz"><input type="checkbox" id="vol"> Compare volume prices</label><label class="pz"><input type="checkbox" id="beat"> Only where we're higher</label></div>
   <table><thead><tr><th>Item</th><th>Menards</th><th>Home Depot</th><th>Lowe's</th><th></th></tr></thead><tbody id="tb"></tbody></table>
 </section>
 </main>
@@ -128,7 +135,7 @@ const num=v=>{const n=parseFloat(String(v??'').replace(/[$,\s]/g,''));return n>0
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('on'),2200)};
 const blank=()=>({sku:'',name:'',qty:1,m:{},h:{k:'same'},l:{k:'same'}});
-let D=get('comp-draft',null)||blank(),L=get('comp-sheet',[]),W=[],edit=-1;
+let D=get('comp-draft',null)||blank(),L=get('comp-sheet',[]),W=[],LISTS=[],cur=0,edit=-1;
 
 // What one piece costs at a store when you buy q of them. Reaching the volume quantity prices every piece at the volume price.
 const each=(s,q)=>{const p=num(s.p),vq=num(s.vq),v=num(s.v);return v&&vq&&q>=vq?v:p};
@@ -178,9 +185,9 @@ $('qty').addEventListener('input',e=>{D.qty=e.target.value;answer()});
 $('item').addEventListener('input',e=>{
   const t=e.target.value.trim(),m=t.match(/^(\d{3}-?\d{4})\b\s*(.*)$/);D.sku=m?m[1].replace('-',''):'';D.name=m?m[2]:t;answer();
   const w=t.toLowerCase().split(/\s+/).filter(Boolean),hit=t.length>1?W.filter(r=>w.every(x=>(r.sku+' '+r.name).toLowerCase().includes(x))).slice(0,8):[];
-  $('sug').hidden=!hit.length;$('sug').innerHTML=hit.map(r=>`<button type="button" data-w="${W.indexOf(r)}">${esc(r.name)}<br><small>${r.sku}, prices from ${esc(W.date)}</small></button>`).join('');
+  $('sug').hidden=!hit.length;$('sug').innerHTML=hit.map(r=>`<button type="button" data-w="${W.indexOf(r)}">${esc(r.name)}<br><small>${r.sku}${r.m.p?', prices from '+esc(W.date):''}</small></button>`).join('');
 });
-const load=i=>{const r=W[i],q=D.qty;D=JSON.parse(JSON.stringify({...blank(),...r,qty:q}));delete D.cat;edit=-1;$('sug').hidden=true;form()};
+const load=i=>{const r=W[i],q=D.qty;D=JSON.parse(JSON.stringify({...blank(),...r,qty:q}));delete D.cat;const had=L.findIndex(x=>x.sku===r.sku);if(!r.m.p&&had>=0){D=JSON.parse(JSON.stringify(L[had]));edit=had}else edit=-1;$('sug').hidden=true;form()};
 $('sug').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b)load(+b.dataset.w)});
 document.addEventListener('click',e=>{if(!e.target.closest('.top'))$('sug').hidden=true});
 $('new').onclick=()=>{D=blank();edit=-1;form();$('item').focus()};
@@ -188,7 +195,7 @@ $('add').onclick=()=>{
   if(!D.name&&!D.sku){toast('Name the item first');$('item').focus();return}
   if(!judge(D,1).win&&!verdict(D,Math.max(1,num(D.qty)||1))){toast('Add our price and a competitor’s price');return}
   const it=JSON.parse(JSON.stringify(D));it.qty=Math.max(1,Math.round(num(D.qty)||1));it.on=new Date().toISOString().slice(0,10);
-  if(edit>=0)L[edit]=it;else L.push(it);put('comp-sheet',L);toast(edit>=0?'Updated':'Added to your comp sheet');D=blank();edit=-1;form();sheet();
+  if(edit>=0)L[edit]=it;else L.push(it);put('comp-sheet',L);toast(edit>=0?'Updated':'Added to your comp sheet');D=blank();edit=-1;form();sheet();week();
 };
 const vtxt=s=>num(s.v)&&num(s.vq)?`${num(s.vq)}+ ${$$(num(s.v))}`:'';
 function sheet(){
@@ -197,7 +204,7 @@ function sheet(){
 $('sheet').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.e){edit=+b.dataset.e;D=JSON.parse(JSON.stringify(L[edit]));form();$('form').scrollIntoView({behavior:'smooth'})}
-  else if(b.dataset.x){L.splice(+b.dataset.x,1);edit=-1;put('comp-sheet',L);sheet()}
+  else if(b.dataset.x){L.splice(+b.dataset.x,1);edit=-1;put('comp-sheet',L);sheet();week()}
   else if(b.id==='clear'){const old=L;L=[];put('comp-sheet',L);sheet();toast('Comp sheet cleared');$('sheet').insertAdjacentHTML('beforeend','<button class="lk" id="undo">Undo</button>');$('undo').onclick=ev=>{ev.stopPropagation();L=old;put('comp-sheet',L);sheet()}}
   else if(b.id==='copy'){
     const t=L.map(it=>{const v=verdict(it,it.qty);return `${it.sku?it.sku+' ':''}${it.name} (qty ${it.qty})\n`+S.filter(([k])=>num(it[k].p)||num(it[k].v)).map(([k,n])=>`${n}: ${num(it[k].p)?$$(num(it[k].p)):''}${vtxt(it[k])?' ('+vtxt(it[k])+')':''}${k!=='m'&&it[k].k!=='same'?' '+KIND[it[k].k].toLowerCase():''}`).join('\n')+(v?`\n${v.t}`:'')}).join('\n\n');
@@ -205,24 +212,52 @@ $('sheet').addEventListener('click',async e=>{
   else if(b.id==='print'){
     $('prn').innerHTML=`<h1>Price comp</h1><div>${new Date().toLocaleDateString('en-US')}</div><table><thead><tr><th>SKU</th><th>Description</th><th>Qty</th>${S.map(([,n])=>`<th>${esc(n)}</th><th>Volume</th>`).join('')}<th>Lowest</th></tr></thead><tbody>${L.map(it=>{const j=judge(it,it.qty);return `<tr><td>${esc(it.sku)}</td><td>${esc(it.name)}</td><td>${it.qty}</td>${S.map(([k])=>`<td>${num(it[k].p)?$$(num(it[k].p)):''}${k!=='m'&&it[k].k!=='same'&&num(it[k].p)?'<br>'+KIND[it[k].k].toLowerCase():''}</td><td>${vtxt(it[k])}</td>`).join('')}<td>${j.win?esc(names(j.win)):''}</td></tr>`}).join('')}</tbody></table>`;window.print()}
 });
-function week(){
-  const q=$('q').value.toLowerCase().split(/\s+/).filter(Boolean),vol=$('vol').checked,BIG=1e6;
-  const rs=W.map((r,i)=>({r,i,j:judge(r,vol?BIG:1)})).filter(x=>q.every(w=>(x.r.sku+' '+x.r.name+' '+x.r.cat).toLowerCase().includes(w))&&(!$('beat').checked||x.j.gap>0));
-  const al=W.map(r=>judge(r,vol?BIG:1)).filter(j=>j.win),up=al.filter(j=>j.gap>0).length;
-  $('wkN').textContent=`${vol?'At volume, we are':'Buying one, we are'} lowest or tied on ${al.length-up} of the ${al.length} items with a match.`+(W.old?' This list is more than 8 days old, so check prices before you quote.':'');
-  const cell=(x,k,n)=>{const s=x.r[k],e=each(s,vol?BIG:1);return `<td data-s="${esc(n)}">`+(e?`<span class="pr${x.j.win&&c2(e)===x.j.lo?' lo':''}">${$$(e)}</span><small>${vol?(num(s.vq)?num(s.vq)+' or more':'no volume price'):(vtxt(s)||'')}${k!=='m'&&s.k!=='same'?'<br>'+KIND[s.k]:''}</small>`:'<span class="none">No match</span>')+'</td>'};
-  $('tb').innerHTML=rs.map(x=>`<tr><td><h3>${esc(x.r.name)}</h3><small>SKU ${esc(x.r.sku)}</small>${x.r.h.note||x.r.l.note?`<details><summary>Notes</summary>${x.r.h.note?`<p>Home Depot: ${esc(x.r.h.note)}</p>`:''}${x.r.l.note?`<p>Lowe's: ${esc(x.r.l.note)}</p>`:''}</details>`:''}</td>${S.map(([k,n])=>cell(x,k,n)).join('')}<td><button class="btn" data-u="${x.i}">Comp this</button></td></tr>`).join('')||'<tr><td>No items match.</td></tr>';
+// The weekly list builds itself: every category takes turns, so nothing repeats two weeks in a row
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),day=s=>new Date(s+'T12:00:00');
+const sunday=(add=0)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-d.getDay()+7*add);return iso(d)};
+const short=s=>day(s).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const cat=c=>c==='plywood/osb'?'Plywood and OSB':c[0].toUpperCase()+c.slice(1);
+function pick(pool,date){
+  const w=Math.round((day(date)-day(pool.start))/6048e5),out=[];
+  Object.entries(pool.take).forEach(([c,k])=>{const p=pool.items.filter(x=>x.cat===c),n=p.length;for(let i=0;i<Math.min(k,n);i++)out.push(p[(((w*k+i)%n)+n)%n])});
+  return out;
 }
+function week(){
+  const T=LISTS[cur];if(!T)return;
+  const q=$('q').value.toLowerCase().split(/\s+/).filter(Boolean),vol=$('vol').checked,BIG=1e6,hit=r=>q.every(w=>(r.sku+' '+r.name+' '+r.cat).toLowerCase().includes(w));
+  $('seg').innerHTML=LISTS.length>1?LISTS.map((x,i)=>`<button data-l="${i}" aria-pressed="${i===cur}">${esc(x.t)}</button>`).join(''):'';
+  $('wkT').textContent=T.h;document.querySelectorAll('.pz').forEach(e=>e.hidden=!T.priced);document.querySelector('#wk thead').hidden=!T.priced;
+  if(!T.priced){
+    const done=T.rows.filter(r=>L.some(x=>x.sku===r.sku)).length;let c='';
+    $('wkN').textContent=T.n+(done?` ${done} of ${T.rows.length} are on your comp sheet.`:'');
+    $('tb').innerHTML=T.rows.filter(hit).map(r=>{const h=c!==r.cat?`<tr class="ct"><td colspan="5">${esc(cat(c=r.cat))}</td></tr>`:'',mine=L.find(x=>x.sku===r.sku),v=mine&&verdict(mine,mine.qty);
+      return h+`<tr><td colspan="4"><h3>${esc(r.name)}</h3><small>SKU ${esc(r.sku)}</small>${v?`<small class="${v.c==='win'?'good':'warn'}">${esc(v.t)}</small>`:''}</td><td><button class="btn" data-u="${W.indexOf(r)}">Comp this</button></td></tr>`}).join('')||'<tr><td>No items match.</td></tr>';
+    return;
+  }
+  const rs=T.rows.map(r=>({r,j:judge(r,vol?BIG:1)})).filter(x=>hit(x.r)&&(!$('beat').checked||x.j.gap>0));
+  const al=T.rows.map(r=>judge(r,vol?BIG:1)).filter(j=>j.win),up=al.filter(j=>j.gap>0).length;
+  $('wkN').textContent=`${vol?'At volume, we are':'Buying one, we are'} lowest or tied on ${al.length-up} of the ${al.length} items with a match.`+(T.old?' These prices are more than a week old, so check before you quote.':'');
+  const cell=(x,k,n)=>{const s=x.r[k],e=each(s,vol?BIG:1);return `<td data-s="${esc(n)}">`+(e?`<span class="pr${x.j.win&&c2(e)===x.j.lo?' lo':''}">${$$(e)}</span><small>${vol?(num(s.vq)?num(s.vq)+' or more':'no volume price'):(vtxt(s)||'')}${k!=='m'&&s.k!=='same'?'<br>'+KIND[s.k]:''}</small>`:'<span class="none">No match</span>')+'</td>'};
+  $('tb').innerHTML=rs.map(x=>`<tr><td><h3>${esc(x.r.name)}</h3><small>SKU ${esc(x.r.sku)}</small>${x.r.h.note||x.r.l.note?`<details><summary>Notes</summary>${x.r.h.note?`<p>Home Depot: ${esc(x.r.h.note)}</p>`:''}${x.r.l.note?`<p>Lowe's: ${esc(x.r.l.note)}</p>`:''}</details>`:''}</td>${S.map(([k,n])=>cell(x,k,n)).join('')}<td><button class="btn" data-u="${W.indexOf(x.r)}">Comp this</button></td></tr>`).join('')||'<tr><td>No items match.</td></tr>';
+}
+$('seg').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){cur=+b.dataset.l;week()}});
 ['q','vol','beat'].forEach(i=>$(i).addEventListener('input',week));
 $('tb').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b){load(+b.dataset.u);$('form').scrollIntoView({behavior:'smooth'});$('qty').focus({preventScroll:true});$('qty').select()}});
 form();sheet();
-// sunday.json holds the weekly comp in the same shape as the Sunday price comp page
-fetch('sunday.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
+// sunday.json holds the latest priced comp. pool.json holds the items that take turns on the weekly list.
+const file=f=>fetch(f+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+Promise.all([file('sunday.json'),file('pool.json')]).then(([j,pool])=>{
   const K={exact:'same',spec:'similar',alt:'close'},st=s=>s&&s.kind!=='none'&&s.price?{p:s.price,vq:s.bq&&!isNaN(s.bq)?s.bq:'',v:s.bq&&!isNaN(s.bq)?s.bp:'',k:K[s.kind]||'similar',note:s.note}:{k:'same',note:s&&s.note};
-  W=j.items.map(r=>({sku:r.sku,name:r.desc,cat:r.cat||'',m:{p:r.men,vq:r.mbq,v:r.mbp},h:st(r.hd),l:st(r.low)}));
-  const d=new Date(j.date+'T12:00:00');W.date=d.toLocaleDateString('en-US',{month:'short',day:'numeric'});W.old=Date.now()-d>8.5*864e5;
-  $('wkT').textContent='Sunday comp, '+W.date;$('wk').hidden=false;week();
-}).catch(()=>{});
+  const now=sunday(),next=sunday(1),P=j?j.items.map(r=>({sku:r.sku,name:r.desc,cat:r.cat||'',m:{p:r.men,vq:r.mbq,v:r.mbp},h:st(r.hd),l:st(r.low)})):[];
+  W=P.slice();W.date=j?short(j.date):'';
+  const row=x=>{let r=W.find(y=>y.sku===x.sku);if(!r){r={sku:x.sku,name:x.desc,cat:x.cat,m:{},h:{k:'same'},l:{k:'same'}};W.push(r)}return r};
+  if(pool)pool.items.forEach(row);
+  const fresh=j&&j.date>=now;
+  if(pool&&!fresh)LISTS.push({t:'This week',h:'This week’s comps, '+short(now),n:'Prices for this list haven’t been read yet. Tap an item to comp it.',rows:pick(pool,now).map(row)});
+  if(j)LISTS.push({t:fresh?'This week':'Last priced, '+short(j.date),h:fresh?'This week’s comps, '+short(j.date):'Priced comps, '+short(j.date),priced:1,old:!fresh,rows:P});
+  if(pool)LISTS.push({t:'Next week',h:'Next week’s comps, '+short(next),n:'The list changes every Sunday. Nothing here is on this week’s list.',rows:pick(pool,next).map(row)});
+  if(LISTS.length){$('wk').hidden=false;week()}
+});
 </script>
 <script src="../assets/toolbox.js"></script>
 </body>

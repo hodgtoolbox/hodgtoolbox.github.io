@@ -21,3 +21,8 @@ In-store tools, served at https://hodgtoolbox.github.io/
 Each tool is one `index.html` in its own folder. To add a tool, make a folder, copy the `tb-nav` bar from any tool, and add a card on the home page.
 
 The old addresses (`bidroom.html`, `calculator.html`, `roofing.html`, `siding.html`, `/Clearancelist/`) forward to the new folders, so saved bookmarks still work. `move/` receives work saved in a browser at the site's previous address.
+
+## Shared pieces
+
+- `assets/toolbox.js` and `assets/toolbox.css`: colors, the bar, dialogs, saved jobs, the ? help and Send to Bidroom.
+- `sw.js`: keeps the last copy of each page so the tools open without a signal. Pages always come fresh when there is one. Add new pages to its list, and raise the number in `NAME` to clear old copies.

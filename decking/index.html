@@ -202,7 +202,6 @@ footer{color:var(--muted);font-size:15px;padding-bottom:110px}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 @media print{body{background:#fff;color:#000;font-size:11pt}.bar,.panes,footer,#toast,#dock,.tb-nav{display:none!important}.prn{display:block}.prn table{width:100%;border-collapse:collapse}.prn th,.prn td{border-bottom:1px solid #999;padding:5pt 4pt;text-align:left;vertical-align:top}.prn .n{text-align:right;white-space:nowrap}.prn h1{font-size:18pt;margin-bottom:4pt}}
 </style>
-<script src="../assets/toolbox.js" defer></script>
 <style>
 :root{--t-strip:url(art/strip-decking.svg)}
 @media screen{
@@ -225,11 +224,15 @@ input[type=search],input[type=text],select{border-color:color-mix(in srgb,var(--
 @media screen and (max-width:899px){.pick{border-color:var(--t-line)}.tbl{padding:12px 12px 2px}.p{padding:4px 2px}}
 @media screen and (min-width:900px){.bar h1{white-space:nowrap}.pick[aria-current=true]{background:var(--t-sheet);box-shadow:inset 4px 0 0 var(--t-act)}}
 </style>
+<style>.hw{justify-content:flex-start}.hw .tb-help{padding:0;width:44px;min-height:44px;border:0;background:none;flex:none}.hw .tb-help span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media(max-width:899px){.bar .hw{grid-column:1/-1;gap:2px;margin-bottom:6px}.bar .hw h1{margin:0;font-size:clamp(25px,7vw,30px)}[data-view=detail] .bar .hw,[data-view=list] .bar .hw,[data-view=search] .bar .hw{display:none}}</style>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="icon" href="../assets/icon-192.png">
 </head>
 <body data-view="browse">
 <nav class="tb-nav" aria-label="HODG ToolBox"><div class="tb-in"><a class="tb-home" href="../">HODG ToolBox</a><a href="../bidroom/">Bidroom</a><a href="../quote/">Quote</a><a href="../comp/">Comp</a><a href="../roofing/">Roofing</a><a href="../siding/">Siding</a><a href="../decking/" aria-current="page">Decking</a><a href="../rays-list/">Ray's List</a></div></nav>
 <div class="bar"><div class="shell">
-  <h1>Decking &amp; Railing Catalog</h1>
+  <div class="tb-ttl hw"><h1>Decking &amp; Railing Catalog</h1><button class="tb-btn tb-help" id="how" type="button"><i aria-hidden="true">?</i><span>How to use</span></button></div>
   <input type="search" id="q" placeholder="Search item # or color" aria-label="Search the catalog" autocomplete="off">
   <button class="btn" id="lock">Show cost</button>
   <div class="tabs" id="tabs"></div>
@@ -306,7 +309,7 @@ function side(){
   $('side').innerHTML=`<button class="back" data-back>‹ Back to the catalog</button><h2>Guest list</h2>`+(!L.r.length?'<p class="empty">Nothing here yet. Add an item and it shows up here with tax and rebate worked out.</p>':
   `<input type="text" class="job" id="job" placeholder="Job name (optional)" aria-label="Job name" value="${esc(L.job)}" autocomplete="off">`+
   L.r.map(x=>{const i=BY[x.key];return `<div class="line" data-line="${esc(x.key)}"><div class="a"><h4>${nm(i)}</h4><div class="amt">${money(ext(i,x.q,x.l))}</div></div><div class="id">${esc(i.sec.t)}</div>${ids(i)}<div class="id how">${how(i,x)}</div><div class="tip">${tip(i,x)}</div><div class="ctl"><div class="stp" data-for="${esc(x.key)}">${stepper(i)}</div><select aria-label="Price level for ${esc(i[1])}">${i[8].length>1?`<option value="-1"${x.l<0?' selected':''}>Auto price</option>`:''}${i[8].map((p,j)=>`<option value="${j}"${x.l===j?' selected':''}>${i[8].length===1?'Each':esc(LV[j])}</option>`).join('')}</select></div></div>`}).join('')+
-  `<div id="tot">${totals()}</div><div class="acts"><button class="btn main" data-act="copy">Copy</button><button class="btn" data-act="print">Print</button><button class="btn" data-act="clear">Clear</button></div><p class="note">Copy and Print never include cost.</p>`);
+  `<div id="tot">${totals()}</div><div class="acts"><button class="btn main" data-act="copy">Copy</button><button class="btn" data-act="print">Print</button><button class="btn" data-act="bid">Send to Bidroom</button><button class="btn" data-act="clear">Clear</button></div><p class="note">Copy and Print never include cost. ${cost?'Send to Bidroom includes it while cost is showing.':'To send costs to Bidroom too, tap Show cost first.'}</p>`);
 }
 function text(){const t=sums();return (L.job?L.job+'\n\n':'')+L.r.map(x=>{const i=BY[x.key];return `${x.q} x ${i[1]}${i[2]?' - '+i[2]:''} (${i.sec.t})\n   ${[i[0]&&'Item '+i[0],i[5]&&'Model '+i[5]].filter(Boolean).join(', ')}\n   ${how(i,x)} = ${money(ext(i,x.q,x.l))}`}).join('\n')+`\n\nSubtotal ${money(t.sub)}\nTax (10.25%) ${money(t.tax)}\nTotal ${money(t.due)}`}
 function printList(){const t=sums(),f=(a,b)=>`<tr><td colspan="3" class="n">${a}</td><td class="n">${b}</td></tr>`;$('prn').innerHTML=`<h1>${esc(L.job||'Decking & railing list')}</h1><p>${new Date().toLocaleDateString('en-US')}</p><table><thead><tr><th class="n">Qty</th><th>Item</th><th>Price</th><th class="n">Total</th></tr></thead><tbody>${L.r.map(x=>{const i=BY[x.key];return `<tr><td class="n">${x.q}</td><td>${esc(i[1])}${i[2]?', '+esc(i[2]):''}<br>${esc(i.sec.t)}<br>${[i[0]&&'Item '+i[0],i[5]&&'Model '+esc(i[5])].filter(Boolean).join(', ')}</td><td>${how(i,x)}</td><td class="n">${money(ext(i,x.q,x.l))}</td></tr>`}).join('')}${f('Subtotal',money(t.sub))}${f('Tax (10.25%)',money(t.tax))}${f('<b>Total</b>','<b>'+money(t.due)+'</b>')}</tbody></table>`;print()}
@@ -390,6 +393,7 @@ document.querySelector('.panes').addEventListener('click',e=>{const b=e.target.c
   if(d.c!==undefined){const s=cur();s.pick=s.pick===d.c?'':d.c;mid();const f=[...document.querySelectorAll('.plank')].find(x=>x.dataset.c===d.c);f&&f.focus({preventScroll:true});return}
   if(d.act==='copy'){const t=text(),ok=()=>toast('Copied');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(ok).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();const g=document.execCommand('copy');a.remove();g?ok():toast('Couldn’t copy. Try Print instead.')})}
   if(d.act==='print')printList();
+  if(d.act==='bid')TB.send('Decking',L.job,L.r.map(x=>{const i=BY[x.key],j=lvl(i,x.q,x.l);return{sku:'',desc:[i[1]+(i[2]?', '+i[2]:''),i.sec.t,i[0]&&'item '+i[0],i[5]&&'model '+i[5]].filter(Boolean).join(', '),qty:String(x.q),retail:i[8][j].toFixed(2),...(cost?{cost:cents(cost[i.id][j]).toFixed(2)}:{})}}));
   if(d.act==='clear'){const old=JSON.stringify(L);L={job:'',r:[]};changed();toast('Guest list cleared',()=>{L=JSON.parse(old);changed()})}
 });
 document.querySelector('.panes').addEventListener('input',e=>{const t=e.target;if(t.id==='job'){L.job=t.value;ls.set(L)}else if(t.dataset.f){const s=cur();s.calc[t.dataset.f]=t.value;t.closest('.tool').querySelector('.res').innerHTML=calc(s)}});
@@ -416,6 +420,15 @@ $('form').onsubmit=async e=>{e.preventDefault();if(!$('code').value.trim()){$('e
 
 side();dock();route();
 if(store.get())unlock(store.get()).then(state).catch(()=>store.set(''));
+</script>
+<script src="../assets/toolbox.js"></script>
+<script>
+document.getElementById('how').onclick=()=>TB.help({title:'How to use the decking catalog',steps:[
+['Find it','Pick Decking, Railing or Fasteners, then a collection. Or search an item #, model # or color.'],
+['Read the prices','Each item shows its price by quantity: less than a unit, a unit, half truck and truckload. Reach a full unit and every piece gets the unit price.'],
+['Build the guest list','Tap <b>Add</b> and set the quantity. Boards also have a square foot calculator.'],
+['Share it','Copy or print the list for the guest. It has tax and the total, never cost.'],
+['Price it to win','<b>Send to Bidroom</b> carries the list over. Tap <b>Show cost</b> first if you want costs to go with it. That needs the team passcode.']]});
 </script>
 </body>
 </html>

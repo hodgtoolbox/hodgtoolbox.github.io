@@ -107,7 +107,6 @@ textarea.copy{width:100%;height:160px;font:14px/1.4 ui-monospace,Menlo,monospace
 .homebar a{color:#b9c8e2;text-decoration:none;font-size:14px;font-weight:600;padding:8px 10px;margin-left:-10px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center}
 .homebar a:hover,.homebar a:focus-visible{color:#fff;background:#ffffff1a}
 </style>
-<script src="../assets/toolbox.js" defer></script>
 <style>
 :root{--t-strip:url(art/strip-roofing.svg)}
 main{max-width:860px;padding-top:4px}
@@ -147,6 +146,15 @@ svg text.big{font:700 20px var(--t-head)}
 .guide svg{max-width:560px;margin:auto}
 @media(max-width:420px){.read .big{font-size:40px}.seg span{font-size:15px}.card{padding:12px}}
 </style>
+<style>
+.read{font:inherit;color:inherit;background:none;border:0;padding:0 0 0 12px;cursor:pointer}.read .go{display:block;color:var(--t-act);font:600 15px/1.3 var(--t-font)}
+.top{z-index:20}#mat{scroll-margin-top:170px}
+.sku{margin-top:12px}.sku input{max-width:200px}.mat .u b{font-weight:600;color:var(--t-ink)}
+.mats+.row .btn{flex:0 1 auto}@media(max-width:560px){.mats+.row .btn{flex:1 1 40%}}
+</style>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="icon" href="../assets/icon-192.png">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -162,7 +170,7 @@ svg text.big{font:700 20px var(--t-head)}
 <nav class="tb-nav" aria-label="HODG ToolBox"><div class="tb-in"><a class="tb-home" href="../">HODG ToolBox</a><a href="../bidroom/">Bidroom</a><a href="../quote/">Quote</a><a href="../comp/">Comp</a><a href="../roofing/" aria-current="page">Roofing</a><a href="../siding/">Siding</a><a href="../decking/">Decking</a><a href="../rays-list/">Ray's List</a></div></nav>
 <header class="top"><div class="in">
   <h1>Roofing calculator</h1>
-  <div class="read"><span class="big" id="rBundles">0</span><small id="rSub">bundles</small></div>
+  <button class="read" id="toMats" type="button" aria-label="Go to the material list"><span class="big" id="rBundles">0</span><small id="rSub">bundles</small><span class="go">See the list</span></button>
   <div class="sub" id="rArea">0 sq ft of roof</div>
 </div></header>
 
@@ -217,18 +225,17 @@ svg text.big{font:700 20px var(--t-head)}
   </div>
 </section>
 
-<section>
+<section id="mat">
   <h2>Materials</h2>
-  <p class="hint">Tap a line to see its formula and what to check on the product.</p>
+  <p class="hint">Tap a line for its formula, what to check, and a place to keep the SKU you usually quote.</p>
   <div class="msg" id="msgs"></div>
   <div class="brk" id="brk"></div>
   <div class="mats" id="mats"></div>
   <div class="row" style="margin-top:12px">
-    <button class="btn main" id="copy" type="button">Copy material list</button>
-    <button class="btn" id="sample" type="button">Load sample roof</button>
-    <button class="btn" id="clear" type="button">Clear job</button>
+    <button class="btn main" id="send" type="button">Send to Bidroom</button>
+    <button class="btn" id="copy" type="button">Copy list</button>
+    <button class="btn" id="print" type="button">Print list</button>
   </div>
-  <div id="copyOut"></div>
 </section>
 
 <section>
@@ -244,6 +251,7 @@ svg text.big{font:700 20px var(--t-head)}
 <p class="note">No prices. Counts round up to whole bundles, rolls and pieces. Your measurements and settings stay on this device.</p>
 </main>
 
+<script src="../assets/toolbox.js"></script>
 <script src="roofcalc.js"></script>
 <script>
 {
@@ -282,7 +290,20 @@ const SAMPLE = () => ({
 });
 const BLANK = () => ({facets: [{id: 1, name: '', shape: 'rect', dims: ['',''], measured: 'plan', pitch: D.pitch, qty: '1'}], edges: {}, complexity: D.complexity, waste: String(R.WASTE_BY_COMPLEXITY[D.complexity]), settings: {}, nextId: 2});
 
-let S;
+let S, J;
+const SK = 'roofing:', sku = it => TB.get('tool-skus', {})[skuKey(it)] || '';
+function skuKey(it) { return SK + it.key; }
+const fix = j => { j.edges ||= {}; j.settings ||= {}; j.nextId ||= Math.max(0, ...j.facets.map(f => f.id)) + 1; return j; };
+const bare = s => JSON.stringify({...s, settings: 0, job: 0, open: 0, nextId: 0, sample: 0, facets: (s.facets || []).map(f => ({...f, pitch: 0}))});
+const isBlank = s => bare(s) === bare(BLANK()) || !s.facets.some(f => f.name || f.dims.some(Boolean)) && !Object.values(s.edges).some(Boolean);
+const need = () => last.items.filter(it => it.key !== 'squares' && it.qty > 0);
+const qtyText = it => `${R.fmt(it.qty, 0)} ${it.unit}${it.extra ? ' (' + it.extra + ')' : ''}`;
+const about = () => `Roof: ${R.fmt(last.trueArea)} sq ft, ${R.fmt(last.wastePct)}% waste, ${R.fmt(last.squaresGross)} squares`;
+const parts = () => S.facets.map((f, i) => `${f.name || 'Facet ' + (i + 1)}: ${R.fmt(last.facets[i].trueArea)} sq ft`);
+const listText = () => [S.job, about(), ...parts().map(x => '  ' + x), ''].filter((x, i) => i || x).concat(need().map(it => `${it.label}: ${qtyText(it)}${sku(it) ? ', SKU ' + sku(it) : ''}`)).join('\n');
+const listHTML = () => `<h1>${esc(S.job || 'Roofing material list')}</h1><p>${new Date().toLocaleDateString('en-US')}</p><p>${esc(about())}</p><table><thead><tr><th>Material</th><th>SKU</th><th class="r">Quantity</th></tr></thead><tbody>${need().map(it => `<tr><td>${esc(it.label)}</td><td>${esc(sku(it))}</td><td class="r">${esc(qtyText(it))}</td></tr>`).join('')}</tbody></table><p>${parts().map(esc).join('<br>')}</p>`;
+// Nails go over as boxes, everything else as counted
+const forBid = it => { const box = /^([\d,]+) box/.exec(it.extra || ''); return {sku: sku(it), desc: it.label + (box ? ', boxes' : new RegExp(it.unit.replace(/(es|s)$/, ''), 'i').test(it.label) ? '' : ', ' + it.unit), qty: String(box ? box[1] : it.qty).replace(/,/g, '')}; };
 const set = k => S.settings[k] !== undefined && S.settings[k] !== '' ? S.settings[k] : D[k];
 
 function save() {
@@ -433,9 +454,9 @@ function update() {
   $('rArea').textContent = `${R.fmt(r.squaresGross)} squares: ${R.fmt(r.trueArea, 0)} sq ft of roof plus ${R.fmt(r.wastePct)}% waste`;
   const open = new Set([...document.querySelectorAll('.mat[open]')].map(d => d.dataset.key));
   $('mats').innerHTML = r.items.map(it => `<details class="mat" data-key="${it.key}"${open.has(it.key) ? ' open' : ''}>
-    <summary><svg class="ic" aria-hidden="true"><use href="#i-${it.key}"/></svg><span class="q">${esc(it.key === 'squares' ? R.fmt(it.qty) : R.fmt(it.qty, 0))}</span><span class="l">${esc(it.label)}<span class="u">${esc(it.unit)}${it.extra ? ', ' + esc(it.extra) : ''}</span></span></summary>
-    <div class="body"><p class="f">${esc(it.formula)}</p><p class="chk">${esc(it.check)}</p></div></details>`).join('');
-  $('msgs').innerHTML = [...(S.sample ? ['Sample roof loaded. Replace it with your measurements, or clear the job.'] : []), ...r.errors, ...r.warnings].map(m => `<p>${esc(m)}</p>`).join('');
+    <summary><svg class="ic" aria-hidden="true"><use href="#i-${it.key}"/></svg><span class="q">${esc(it.key === 'squares' ? R.fmt(it.qty) : R.fmt(it.qty, 0))}</span><span class="l">${esc(it.label)}<span class="u">${esc(it.unit)}${it.extra ? ', ' + esc(it.extra) : ''}${sku(it) ? ', SKU <b>' + esc(sku(it)) + '</b>' : ''}</span></span></summary>
+    <div class="body"><p class="f">${esc(it.formula)}</p><p class="chk">${esc(it.check)}</p>${it.key === 'squares' ? '' : `<div class="sku"><label for="k_${it.key}">SKU you usually quote</label><input type="text" id="k_${it.key}" data-sku="${it.key}" value="${esc(sku(it))}" placeholder="Optional" autocomplete="off"></div>`}</div></details>`).join('');
+  $('msgs').innerHTML = [...(S.sample ? ['This is a sample roof. Tap New job to start your own.'] : []), ...r.errors, ...r.warnings].map(m => `<p>${esc(m)}</p>`).join('');
   const run = R.parseLength($('hRun').value), hp = Number($('hPitch').value);
   $('hOut').textContent = isFinite(run) ? `Rake ${R.fmt(R.rakeLength(run, hp))} ft, hip or valley ${R.fmt(R.hipLength(run, hp))} ft` : 'Enter a run in feet.';
   save();
@@ -445,6 +466,7 @@ function findF(id) { return S.facets.find(f => String(f.id) === String(id)); }
 
 function onField(e) {
   const t = e.target, d = t.dataset;
+  if (d.sku || t.closest('.tb-job,.tb-ov')) return;
   if (d.f) {
     const f = findF(d.f); if (!f) return;
     if (d.k === 'dim') f.dims[d.j] = t.value;
@@ -477,12 +499,12 @@ const guideSvg = () => $('guide').querySelector('svg');
 document.addEventListener('focusin', e => { const k = e.target.dataset && e.target.dataset.e; if (k) guideSvg().setAttribute('class', 'hl-' + k); });
 document.addEventListener('focusout', e => { if (e.target.dataset && e.target.dataset.e) guideSvg().removeAttribute('class'); });
 
-let clearArmed = 0;
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.del) {
+    const was = S.facets, me = S;
     S.facets = S.facets.filter(f => String(f.id) !== t.dataset.del);
-    renderFacets(); update(); return;
+    renderFacets(); update(); TB.toast('Facet removed', () => { if (S === me) { S.facets = was; renderFacets(); update(); } }); return;
   }
   if (t.dataset.ul) { S.settings.underlaymentSqftPerRoll = t.dataset.ul; $('s_underlaymentSqftPerRoll').value = t.dataset.ul; update(); return; }
   if (t.id === 'addFacet') {
@@ -491,34 +513,34 @@ document.addEventListener('click', e => {
     renderFacets(); update();
     $('d' + (S.nextId - 1) + '_0').focus(); return;
   }
-  if (t.id === 'sample') { S = SAMPLE(); renderFacets(); fillFields(); update(); return; }
-  if (t.id === 'clear') {
-    if (Date.now() - clearArmed < 4000) {
-      const keep = S.settings; S = BLANK(); S.settings = keep; S.facets[0].pitch = set('pitch');
-      renderFacets(); fillFields(); update(); t.textContent = 'Clear job'; clearArmed = 0;
-    } else { clearArmed = Date.now(); t.textContent = 'Tap again to clear'; setTimeout(() => { t.textContent = 'Clear job'; }, 4000); }
-    return;
-  }
   if (t.id === 'resetSet') { S.settings = {}; fillFields(); update(); return; }
-  if (t.id === 'copy') {
-    const r = last;
-    const lines = [`Roof: ${R.fmt(r.trueArea)} sq ft, ${R.fmt(r.wastePct)}% waste, ${R.fmt(r.squaresGross)} squares`]
-      .concat(S.facets.map((f, i) => `  ${f.name || 'Facet ' + (i + 1)}: ${R.fmt(r.facets[i].trueArea)} sq ft`))
-      .concat(r.items.filter(it => it.key !== 'squares').map(it => `${it.label}: ${R.fmt(it.qty, 0)} ${it.unit}${it.extra ? ' (' + it.extra + ')' : ''}`));
-    const text = lines.join('\n');
-    const show = () => { $('copyOut').innerHTML = '<p class="hint">Copying is blocked here, so select and copy this text:</p><textarea class="copy" readonly></textarea>'; const ta = $('copyOut').querySelector('textarea'); ta.value = text; ta.select(); };
-    try {
-      navigator.clipboard.writeText(text).then(() => { t.textContent = 'Copied'; setTimeout(() => t.textContent = 'Copy material list', 2000); }, show);
-    } catch (err) { show(); }
-  }
+  if (t.id === 'toMats') { $('mat').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); return; }
+  if (t.id === 'copy') { need().length ? TB.copy(listText()) : TB.toast('Add measurements first'); return; }
+  if (t.id === 'print') { need().length ? TB.print(['Roofing', S.job].filter(Boolean).join(' '), listHTML()) : TB.toast('Add measurements first'); return; }
+  if (t.id === 'send') TB.send('Roofing', S.job, need().map(forBid));
+});
+
+document.addEventListener('change', e => {
+  const k = e.target.dataset && e.target.dataset.sku; if (!k) return;
+  const all = TB.get('tool-skus', {}), it = last.items.find(x => x.key === k), d = e.target.value.trim().replace(/^(\d{3})(\d{4})$/, '$1-$2');
+  if (d) all[skuKey(it)] = d; else delete all[skuKey(it)];
+  TB.put('tool-skus', all); update();
 });
 
 function start(data) {
   let saved = data && data.facets ? data : null;
   if (!saved) { try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {} }
-  S = saved && Array.isArray(saved.facets) ? saved : SAMPLE();
+  S = saved && Array.isArray(saved.facets) && !saved.sample ? saved : BLANK();
   S.edges ||= {}; S.settings ||= {}; S.nextId ||= Math.max(0, ...S.facets.map(f => f.id)) + 1;
   renderStatic(); renderFacets(); fillFields(); update();
+  J = TB.jobs({key: 'roofing-jobs', before: document.querySelector('main').firstElementChild, get: () => S, changed: save, empty: isBlank,
+    load: j => { S = fix(j); renderFacets(); fillFields(); update(); }, blank: () => ({...BLANK(), settings: {...S.settings}})});
+  TB.helpButton(document.querySelector('.top h1'), {title: 'How to use the roofing calculator', steps: [
+    ['Name the job', 'Type a name and tap <b>Save job</b>, so you can come back to it. Jobs are saved on this device only.'],
+    ['Add each roof facet', 'A facet is one flat side of the roof. Pick its shape and type its sizes. Use <b>Plan, from above</b> for sizes off a drawing or the ground, and <b>On the roof</b> for sizes taken on the slope.'],
+    ['Set the waste and edges', 'Pick the roof type to set the waste. Then add the total feet of eaves, rakes, ridges, hips and valleys. Tap an edge box to see that edge on the drawing.'],
+    ['Check the products', 'Coverage changes by brand. Open <b>Coverage settings</b> and match the figures to the wrapper of what you quote.'],
+    ['Use the list', '<b>Send to Bidroom</b> carries the quantities over for pricing. You can also copy or print the list. Tap a line to keep the SKU you usually quote, and it goes along too.']], sample: ['Load a sample roof', () => J.swap(SAMPLE(), 'Sample loaded')]});
   window.claude?.hot?.snapshot?.(() => S);
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});

@@ -205,7 +205,6 @@ header{background:var(--surface);border-bottom:1px solid var(--border);padding:8
   .audit-page-wrap canvas{width:100%!important;height:auto!important}
 }
 </style>
-<script src="../assets/toolbox.js" defer></script>
 <style>
 :root{--t-strip:url(art/strip-rays-list.svg)}
 @media screen{
@@ -274,6 +273,24 @@ header{padding:10px max(20px,calc((100% - 1160px)/2))}
 }
 @media screen and (max-width:560px){.parse-item{display:block}.pi-side{display:flex;justify-content:space-between;align-items:center;margin-top:8px}.modal-bg{padding:16px 10px}.modal{padding:16px}}
 </style>
+<style>
+.card{position:relative;padding:14px 16px;gap:4px}
+.card-name{padding-right:44px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:16px}.meta .d{color:var(--t-soft);font-size:15px}
+.card-actions{padding-top:8px}
+.btn-view{background:var(--t-sheet);color:var(--t-act);border:1px solid var(--t-line);height:44px}.btn-view:hover{background:var(--t-hover)}.btn-sold,.btn-restore{height:44px}
+.pick{position:absolute;top:4px;right:4px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;cursor:pointer}.pick input{width:24px;height:24px;accent-color:var(--t-fill)}
+.card:has(.pick input:checked){outline:3px solid var(--t-act);outline-offset:-1px}
+.under{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;width:100%}.under label{display:flex;gap:8px;align-items:center;font-size:16px;color:var(--t-soft)}.under select{height:44px;font:16px var(--t-font);color:var(--t-ink);background:var(--t-sheet);border:1px solid var(--t-line);border-radius:6px;padding:0 8px}
+.picked{position:fixed;left:0;right:0;bottom:0;z-index:90;background:var(--t-bar);color:#fff;padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;justify-content:center;font:600 17px var(--t-font)}.picked[hidden]{display:none}.picked span{margin-right:8px}
+.picked .tb-btn:not(.main){background:none;color:#fff;border-color:#5d707c}body:has(.picked:not([hidden])) .container{padding-bottom:110px}
+.viewer-canvas-scroll img{background:#fff;max-width:min(100%,900px);height:auto;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.more{min-height:64px;white-space:normal}
+.vnote{color:#fff;font-size:16px;text-align:center;max-width:60ch}.vnote button{font:inherit;font-weight:600;color:#fff;background:none;border:0;text-decoration:underline;cursor:pointer;min-height:40px}
+</style>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="icon" href="../assets/icon-192.png">
 </head>
 <body>
 
@@ -291,7 +308,7 @@ header{padding:10px max(20px,calc((100% - 1160px)/2))}
   </header>
   <div class="container">
     <div class="instruction-banner" id="instructionBanner">
-      <p>Search for an item, tap <b>View &amp; Print</b>, then print from your browser. To add new listings, upload the tag PDFs and every item inside is read for you.</p>
+      <p>Search for an item, tap <b>View tag</b>, then Print. To print several at once, tick their boxes. To add new listings, upload the tag PDFs and every item inside is read for you.</p>
       <button onclick="toggleBanner()" id="bannerToggle" class="banner-toggle">Hide</button>
     </div>
     <button id="bannerHidden" class="banner-hidden" onclick="toggleBanner()">Show instructions</button>
@@ -317,6 +334,7 @@ header{padding:10px max(20px,calc((100% - 1160px)/2))}
         <button class="tab tab-soldout" role="tab" onclick="setType('soldout',this)">Sold out</button>
       </div>
     </div>
+    <div class="under"><label for="sort">Sort by <select id="sort" onchange="lsSet('raysSort',this.value);render()"><option value="new">Newest first</option><option value="name">Name</option><option value="sku">SKU</option></select></label><button type="button" class="tb-btn" id="pickAll" onclick="pickShown()">Tick all shown</button></div>
     <div class="sync-note" id="syncNote" aria-live="polite"></div>
     <div class="grid" id="grid"></div>
     <div class="empty-state" id="emptyState" style="display:none">
@@ -412,7 +430,8 @@ header{padding:10px max(20px,calc((100% - 1160px)/2))}
     <h2>How to use Ray's List</h2>
     <div class="help-section">
       <div class="help-item"><h4>Search</h4><p>Type any part of the item name or SKU, with or without the dash, to find a listing.</p></div>
-      <div class="help-item"><h4>View &amp; Print</h4><p>Tap View &amp; Print on any card to open the original tag, then print from your browser.</p></div>
+      <div class="help-item"><h4>Print one tag</h4><p>Tap View tag to open the page that item is on, then Print. A page can hold several tags.</p></div>
+      <div class="help-item"><h4>Print several</h4><p>Tick the box on each item, or Tick all shown, then View and print. Items on the same page print once.</p></div>
       <div class="help-item"><h4>Adding a new listing</h4><p>Save the approval email to the Ray's List folder, then upload one or several tag PDFs here. Labels and bin tags are told apart for you, and you can fix anything before saving. Items that share the open SKU 100-0054 stay separate by product name. Uploads are saved on the device you upload from.</p></div>
       <div class="help-item"><h4>Ray&#39;s List check</h4><p>Every morning the page is checked against the Building Materials part of Menards&#39; Ray&#39;s List for Hodgkins. Items not listed there move to Sold out on their own and are removed after 7 days. Tap Restore to keep one. New building materials listings show under Needs bin tag until you upload their bin tag PDF.</p></div>
       <div class="help-item"><h4>Sold out</h4><p>Tap Sold out when an item sells through. It hides from the main list and is removed after 7 days. Tap Restore before then to bring it back.</p></div>
@@ -428,15 +447,17 @@ header{padding:10px max(20px,calc((100% - 1160px)/2))}
     <div class="viewer-title" id="viewerTitle"></div>
     <div class="viewer-actions">
       <button class="btn btn-primary" onclick="printViewer()">Print</button>
-      <button class="btn btn-ghost" onclick="downloadViewer()">Download</button>
+      <button class="btn btn-ghost" id="viewerSave" onclick="downloadViewer()">Download</button>
       <button class="btn btn-ghost" onclick="closeViewer()">Close</button>
     </div>
   </div>
   <div class="viewer-canvas-scroll" id="viewerCanvasScroll"></div>
 </div>
 
+<div class="picked" id="picked" hidden><span id="pickedN"></span><button type="button" class="tb-btn main" onclick="openPicked()">View and print</button><button type="button" class="tb-btn" onclick="clearPicked()">Clear</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="../assets/toolbox.js"></script>
 <script src="../assets/pdfjs/pdf.min.js"></script>
 <script>
 const AUDIT_PIN="100";
@@ -635,23 +656,6 @@ async function renderPDFToContainer(dataUrl,container,scale){
     obj2.data=dataUrl;obj2.type='application/pdf';obj2.style.cssText='width:100%;height:600px;border:none;';
     container.appendChild(obj2);
   }
-}
-async function renderPDFToViewer(dataUrl){
-  var scroll=document.getElementById('viewerCanvasScroll');
-  scroll.innerHTML='<div class="audit-loading">Loading...</div>';
-  if(!PDFJS_READY){scroll.innerHTML='';var obj=document.createElement('object');obj.data=dataUrl;obj.type='application/pdf';obj.style.cssText='width:100%;height:100%;border:none;flex:1;';scroll.appendChild(obj);return;}
-  try{
-    var pdf=await pdfjsLib.getDocument(dataUrl).promise;
-    scroll.innerHTML='';
-    for(var p=1;p<=pdf.numPages;p++){
-      var page=await pdf.getPage(p);
-      var vp=page.getViewport({scale:2.0});
-      var canvas=document.createElement('canvas');
-      canvas.width=vp.width;canvas.height=vp.height;
-      await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;
-      scroll.appendChild(canvas);
-    }
-  }catch(e){scroll.innerHTML='<div class="audit-loading" style="color:var(--red)">Could not show this PDF.</div>';}
 }
 
 // -- IndexedDB (same database, version and stores as before) --
@@ -953,34 +957,25 @@ async function activeUploadedPdfs(type){
   return out;
 }
 
+// Draws the pages first, then asks for the tap that prints them, since phones block printing after a wait
 async function auditPrintAsync(filter,btn){
-  var label=btn.textContent;
-  btn.textContent='Loading...';btn.disabled=true;
-  var keysToUse=filter==='label'?LABEL_KEYS:filter==='bintag'?BINTAG_KEYS:AUDIT_PDF_ORDER;
-  var allUrls=[];
-  keysToUse.forEach(function(key){if(BUILT_IN_PDFS[key])allUrls.push(BUILT_IN_PDFS[key]);});
-  allUrls=allUrls.concat(await activeUploadedPdfs(filter==='all'?null:filter));
-
-  var printDiv=document.getElementById('auditPrintContainer');
-  if(!printDiv){printDiv=document.createElement('div');printDiv.id='auditPrintContainer';printDiv.style.cssText='display:none;';document.body.appendChild(printDiv);}
-  printDiv.innerHTML='';
-  var loaded=0,total=allUrls.length;
-  function restore(){btn.textContent=label;btn.disabled=false;}
-  if(total===0){showToast('No PDFs to print',true);restore();return;}
-  allUrls.forEach(function(url){
-    var iframe=document.createElement('iframe');
-    iframe.style.cssText='width:8.5in;height:11in;border:none;display:block;page-break-after:always;';
-    iframe.src=url;
-    iframe.onload=function(){
-      loaded++;
-      if(loaded===total){
-        restore();
-        printDiv.style.display='block';
-        setTimeout(function(){window.print();setTimeout(function(){printDiv.style.display='none';},1000);},500);
+  var label=btn.textContent;btn.textContent='Loading...';btn.disabled=true;
+  try{
+    var keys=filter==='label'?LABEL_KEYS:filter==='bintag'?BINTAG_KEYS:AUDIT_PDF_ORDER;
+    var urls=keys.map(function(k){return BUILT_IN_PDFS[k];}).filter(Boolean).concat(await activeUploadedPdfs(filter==='all'?null:filter)),src=[];
+    if(!urls.length){showToast('No PDFs to print',true);return;}
+    dropPages();
+    for(var i=0;i<urls.length;i++){
+      var pdf=await pdfjsLib.getDocument({data:pdfBytes(urls[i])}).promise;
+      for(var n=1;n<=pdf.numPages;n++){
+        var page=await pdf.getPage(n),vp=page.getViewport({scale:2.5}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+        await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+        var u=URL.createObjectURL(await new Promise(function(r){c.toBlob(r,'image/png');}));c.width=c.height=0;viewUrls.push(u);src.push(u);
       }
-    };
-    printDiv.appendChild(iframe);
-  });
+    }
+    if(await TB.ask(src.length+' page'+(src.length===1?' is':'s are')+' ready to print.','Print'))printImages(src,'Ray\'s List tags');
+  }catch(e){showToast('Could not get the pages ready',true);}
+  finally{btn.textContent=label;btn.disabled=false;}
 }
 
 async function enterAudit(){
@@ -1001,36 +996,90 @@ async function enterAudit(){
 function exitAudit(){closeModal('auditView');document.getElementById('auditScroll').innerHTML='<div class="audit-loading">Loading pages...</div>';auditFullyLoaded=false;}
 
 // -- VIEWER --
+var tagCache={},viewUrls=[],viewRun=0;
+async function pdfOf(l){
+  if(!l.uploaded)return{key:l.pdf,data:BUILT_IN_PDFS[l.pdf]};
+  var s=null;try{s=await idbGet('pdfs',pdfKey(l));}catch(e){}
+  return{key:pdfKey(l),data:s&&s.data};
+}
+function pdfBytes(u){var b=atob(u.slice(u.indexOf(',')+1)),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
+// Every page of the PDF that has this item's tag on it
+async function pagesOf(l,f){
+  if(!tagCache[f.key])tagCache[f.key]=readTags(pdfBytes(f.data)).catch(function(){return [];});
+  var tags=await tagCache[f.key],p=tags.filter(function(t){return sameItem(l,t);}).map(function(t){return t.page;});
+  // built-in pages are known; an upload that can't be matched shows its whole PDF
+  if(!p.length)p=typeof l.page==='number'&&(!l.uploaded||l.page||tags.length)?[l.page]:null;
+  return p;
+}
+async function showPages(list,whole){
+  var run=++viewRun,box=document.getElementById('viewerCanvasScroll'),jobs=[],total=0,missing=0;
+  dropPages();box.innerHTML='<div class="audit-loading">Loading...</div>';
+  for(var i=0;i<list.length;i++){
+    var f=await pdfOf(list[i]);if(!f.data){missing++;continue;}
+    var j=jobs.find(function(x){return x.key===f.key;});if(!j)jobs.push(j={key:f.key,data:f.data,pages:{},all:false});
+    var p=whole?null:await pagesOf(list[i],f);if(p)p.forEach(function(n){j.pages[n]=1;});else j.all=true;
+  }
+  if(run!==viewRun)return;
+  if(!jobs.length){box.innerHTML='<div class="audit-loading">The PDF isn’t on this device.</div>';return;}
+  if(!PDFJS_READY){box.innerHTML='<div class="audit-loading">The tag viewer didn’t load. Check your signal and refresh the page.</div>';return;}
+  box.innerHTML='';
+  try{
+    for(var k=0;k<jobs.length;k++){
+      var pdf=await pdfjsLib.getDocument({data:pdfBytes(jobs[k].data)}).promise,skipped=0;
+      for(var n=1;n<=pdf.numPages;n++){
+        if(!jobs[k].all&&!jobs[k].pages[n-1]){skipped++;continue;}
+        var page=await pdf.getPage(n),vp=page.getViewport({scale:2.5}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+        await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+        var blob=await new Promise(function(r){c.toBlob(r,'image/png');});c.width=c.height=0;
+        if(run!==viewRun)return;
+        var u=URL.createObjectURL(blob),im=new Image();viewUrls.push(u);im.src=u;im.alt='Tag page '+n;im.width=vp.width/2.5;im.height=vp.height/2.5;await im.decode().catch(function(){});box.appendChild(im);total++;
+      }
+      if(list.length===1&&!whole&&skipped){
+        var d=document.createElement('div');d.className='vnote';d.innerHTML='Showing the page with this item. Any other tags on it print too. <button type="button">Show the whole PDF ('+pdf.numPages+' pages)</button>';
+        d.querySelector('button').onclick=function(){showPages(list,true);};box.prepend(d);
+      }
+    }
+    if(missing)showToast(missing+' PDF'+(missing>1?'s are':' is')+' not on this device',true);
+    if(list.length>1)document.getElementById('viewerTitle').textContent=list.length+' items on '+total+' page'+(total===1?'':'s');
+  }catch(e){if(run===viewRun)box.innerHTML='<div class="audit-loading">Could not show this PDF.</div>';}
+}
+function dropPages(){viewUrls.forEach(function(u){URL.revokeObjectURL(u);});viewUrls=[];}
 async function openViewer(idx){
   var l=getByIdx(idx);if(!l)return;
-  var dataUrl;
-  if(l.uploaded){
-    var stored=null;try{stored=await idbGet('pdfs',pdfKey(l));}catch(e){}
-    if(!stored){showToast('PDF not found on this device',true);return;}
-    dataUrl=stored.data;
-  }else dataUrl=BUILT_IN_PDFS[l.pdf];
-  if(!dataUrl){showToast('PDF not found',true);return;}
-  currentViewerData={dataUrl:dataUrl,name:l.name,sku:l.sku};
-  document.getElementById('viewerTitle').textContent=l.name+' \u2014 SKU '+displaySku(l.sku);
-  openModal('viewerBg');
-  await renderPDFToViewer(dataUrl);
+  var f=await pdfOf(l);if(!f.data){showToast('PDF not found on this device',true);return;}
+  currentViewerData={dataUrl:f.data,name:l.name,sku:l.sku};
+  document.getElementById('viewerTitle').textContent=l.name+', SKU '+displaySku(l.sku);
+  document.getElementById('viewerSave').style.display='';
+  openModal('viewerBg');await showPages([l]);
+}
+// -- TICKED ITEMS --
+var ticked={};
+function tickedList(){var so=getSoldOut();return allListingsCache.filter(function(l){return ticked[sidOf(l)]&&!so[sidOf(l)];});}
+function drawPicked(){var n=tickedList().length;document.getElementById('picked').hidden=!n;document.getElementById('pickedN').textContent=n+' ticked';}
+function clearPicked(){ticked={};render();}
+function pickShown(){var b=document.querySelectorAll('#grid .pick input'),on=[].some.call(b,function(x){return !x.checked;});b.forEach(function(x){if(on)ticked[x.dataset.sid]=1;else delete ticked[x.dataset.sid];x.checked=on;});drawPicked();drawPickAll();}
+function drawPickAll(){var b=document.querySelectorAll('#grid .pick input'),p=document.getElementById('pickAll');p.style.display=b.length?'':'none';p.textContent=b.length&&[].every.call(b,function(x){return x.checked;})?'Untick all shown':'Tick all shown';}
+async function openPicked(){
+  var l=tickedList();if(!l.length)return;currentViewerData={name:'Tags'};
+  document.getElementById('viewerTitle').textContent=l.length+' items';document.getElementById('viewerSave').style.display='none';
+  openModal('viewerBg');await showPages(l);
+}
+function printImages(srcs,title){
+  var win=window.open('','_blank');if(!win){showToast('Allow pop-ups for this site to print',true);return;}
+  win.document.write('<html><head><title>'+esc(title)+'</title><style>@page{margin:0}body{margin:0}img{display:block;width:100%;height:auto;max-height:100vh;object-fit:contain;break-after:page}img:last-child{break-after:auto}</style></head><body>'+srcs.map(function(s){return '<img src="'+s+'">';}).join('')+'</body></html>');win.document.close();
+  Promise.all([].map.call(win.document.images,function(i){return i.decode().catch(function(){});})).then(function(){win.focus();win.print();});
 }
 function printViewer(){
-  var canvases=document.getElementById('viewerCanvasScroll').querySelectorAll('canvas');
-  if(!canvases.length){showToast('The tag is still loading',true);return;}
-  var win=window.open('','_blank');
-  if(!win){showToast('Allow pop-ups for this site to print',true);return;}
-  win.document.write('<html><head><title>'+esc(currentViewerData?currentViewerData.name:'Tag')+'</title><style>body{margin:0;}img{display:block;width:100%;page-break-after:always;}</style></head><body>');
-  canvases.forEach(function(c){win.document.write('<img src="'+c.toDataURL()+'">');});
-  win.document.write('</body></html>');
-  win.document.close();win.onload=function(){win.print();};
+  var im=document.getElementById('viewerCanvasScroll').querySelectorAll('img');
+  if(!im.length){showToast('The tag is still loading',true);return;}
+  printImages([].map.call(im,function(i){return i.src;}),currentViewerData?currentViewerData.name:'Tag');
 }
 function downloadViewer(){
-  if(!currentViewerData)return;
+  if(!currentViewerData||!currentViewerData.dataUrl)return;
   var a=document.createElement('a');a.href=currentViewerData.dataUrl;
   a.download=(currentViewerData.name+'.pdf').replace(/[^a-z0-9.]/gi,'_');a.click();
 }
-function closeViewer(){closeModal('viewerBg');document.getElementById('viewerCanvasScroll').innerHTML='';currentViewerData=null;}
+function closeViewer(){viewRun++;dropPages();closeModal('viewerBg');document.getElementById('viewerCanvasScroll').innerHTML='';currentViewerData=null;}
 
 
 // -- RAY'S LIST SYNC (Hodgkins) --
@@ -1240,14 +1289,17 @@ function render(){
     return mq&&!isSold&&(activeType==='all'||l.type===activeType);
   });
   var started=(activeType==='all'||activeType==='needtag')?startedListings.filter(function(l){return matches(l,q,qDigits);}):[];
-  filtered=filtered.concat(started);
+  var sort=document.getElementById('sort').value;
+  filtered.sort(function(a,b){return sort==='name'?a.name.localeCompare(b.name,undefined,{numeric:true}):sort==='sku'?skuDigits(a.sku).localeCompare(skuDigits(b.sku)):(b.addedAt||Date.parse(b.date)||0)-(a.addedAt||Date.parse(a.date)||0);});
+  var hold=activeType==='all'&&!q&&filtered.length?started.length:0;
+  if(!hold)filtered=filtered.concat(started);
   renderSyncNote();
   var gone=getGone();
   document.getElementById('statTotal').textContent=all.length+startedListings.length;
   document.getElementById('statShowing').textContent=filtered.length;
   var grid=document.getElementById('grid'),empty=document.getElementById('emptyState');
   if(!filtered.length){
-    grid.innerHTML='';empty.style.display='block';
+    grid.innerHTML='';empty.style.display='block';drawPicked();drawPickAll();
     document.getElementById('emptyText').innerHTML=activeType==='soldout'&&!q?'Nothing is marked sold out.':activeType==='needtag'&&!q?'Every building materials listing on Ray&#39;s List has its bin tag here.':'No listings match your search.<br>Try a different item name or SKU.';
     return;
   }
@@ -1258,18 +1310,15 @@ function render(){
     var daysLeft='';
     if(isSold){var d=Math.max(0,Math.ceil((SOLD_OUT_DAYS*86400000-(Date.now()-so[sid]))/86400000));daysLeft=' ('+d+'d left)';}
     return '<div class="card'+(isSold?' sold-out':'')+'">' +
-      '<div class="card-badges">' +
-        '<span class="badge '+(l.type==='label'?'badge-label':'badge-bintag')+'">'+(l.type==='label'?'Label':'Bin tag')+'</span>' +
+      (!isSold?'<label class="pick"><input type="checkbox" data-sid="'+esc(sid)+'" aria-label="Tick '+esc(l.name)+' to print"'+(ticked[sid]?' checked':'')+'></label>':'') +
+      '<div class="card-name">'+esc(l.name)+'</div>' +
+      '<div class="meta"><span class="badge '+(l.type==='label'?'badge-label':'badge-bintag')+'">'+(l.type==='label'?'Label':'Bin tag')+'</span>' +
         (isSold?'<span class="badge badge-soldout">Sold out'+daysLeft+'</span>':'') +
         (isSold&&gone[sid]?'<span class="badge badge-gone">Off Ray&#39;s List</span>':'') +
-        (l.uploaded?'<span class="badge badge-uploaded">Uploaded</span>':'') +
-      '</div>' +
-      '<div class="card-name">'+esc(l.name)+'</div>' +
-      '<div class="card-sku">SKU '+esc(displaySku(l.sku))+'</div>' +
+        '<span class="card-sku">SKU '+esc(displaySku(l.sku))+'</span><span class="d">'+(l.uploaded?'Uploaded ':'Added ')+esc(l.date||'')+'</span></div>' +
       (l.was||l.now?'<div class="card-price"><span class="was">'+esc(l.was||'')+'</span><span class="now">'+esc(l.now||'')+'</span><span class="unit">'+esc(l.unit||'EACH')+'</span></div>':'') +
-      '<div class="card-date">Added '+esc(l.date||'\u2014')+'</div>' +
       '<div class="card-actions">' +
-        (!isSold?'<button class="btn-view" data-action="view" data-idx="'+l._idx+'">View &amp; Print</button>':'') +
+        (!isSold?'<button class="btn-view" data-action="view" data-idx="'+l._idx+'">View tag</button>':'') +
         '<div class="card-secondary">' +
           (!isSold?'<button class="btn-sold" data-action="sold" data-sid="'+esc(sid)+'" data-name="'+esc(l.name)+'">Sold out</button>':'<button class="btn-restore" data-action="restore" data-sid="'+esc(sid)+'">Restore</button>') +
           (l.uploaded?'<button class="btn-delete" data-action="delete" data-id="'+esc(l.id)+'" aria-label="Remove '+esc(l.name)+'">&#10005;</button>':'') +
@@ -1277,7 +1326,10 @@ function render(){
       '</div>' +
     '</div>';
   }).join('');
+  if(hold)grid.insertAdjacentHTML('beforeend','<button type="button" class="tb-btn more" onclick="document.querySelector(\'.tab-needtag\').click();scrollTo(0,0)">See '+hold+' new listing'+(hold>1?'s':'')+' that need'+(hold>1?'':'s')+' a bin tag</button>');
+  drawPicked();drawPickAll();
 }
+document.getElementById('grid').addEventListener('change',function(e){var i=e.target;if(!i.dataset.sid||i.type!=='checkbox')return;if(i.checked)ticked[i.dataset.sid]=1;else delete ticked[i.dataset.sid];drawPicked();drawPickAll();});
 
 document.getElementById('grid').addEventListener('click',function(e){
   var btn=e.target.closest('[data-action]');if(!btn)return;
@@ -1309,6 +1361,7 @@ function showToast(msg,err){
   var t=document.getElementById('toast');t.textContent=msg;t.classList.toggle('err',!!err);
   t.classList.add('show');clearTimeout(_toastTimer);_toastTimer=setTimeout(function(){t.classList.remove('show');},2600);
 }
+document.getElementById('sort').value=lsGet('raysSort','new');
 getAllListings();
 init();
 </script>

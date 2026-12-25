@@ -19,6 +19,15 @@ h2{font:700 27px/1.15 var(--t-head)}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--t-act);outline-offset:2px}
 .page{max-width:1200px;margin:0 auto;padding:28px 20px 56px}
+.ttl{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.help{display:inline-flex;align-items:center;gap:8px;padding:0 14px 0 10px}.help i{font:700 18px/26px var(--t-head);width:26px;height:26px;border-radius:50%;background:var(--t-fill);color:#fff;text-align:center}
+.how{list-style:none;margin:10px 0 0;padding:0;counter-reset:n}
+.how li{counter-increment:n;position:relative;padding:12px 0 12px 44px;border-top:1px solid var(--t-line)}
+.how li::before{content:counter(n);position:absolute;left:0;top:12px;width:30px;height:30px;border-radius:50%;background:var(--t-actbg);color:var(--t-ink);font:700 18px/30px var(--t-head);text-align:center}
+.how h3{font:700 20px/1.3 var(--t-head)}.how p,.dlg .how p{margin:3px 0 0}
+.how .g b{font:700 17px/1.2 var(--t-head);margin:0!important;padding:2px 7px!important}.how .key{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px}.how .key span{white-space:nowrap}
+.tipb{background:var(--t-inset);border-radius:6px;padding:12px 14px;margin-top:4px}.dlg .tipb p{margin:2px 0 0}.tipb h3{font:700 18px/1.3 var(--t-head)}
+.dfoot{position:sticky;bottom:-20px;background:var(--t-sheet);margin:14px -20px -20px;padding:12px 20px;border-top:1px solid var(--t-line)}
 .page>p{color:var(--t-soft);margin:6px 0 18px}
 .box{background:var(--t-sheet);border:1px solid var(--t-line);border-radius:6px;padding:20px;margin-bottom:20px}
 .two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
@@ -107,7 +116,7 @@ small{display:block;font-size:14.5px;line-height:1.3;color:var(--t-soft)}
 <body>
 <nav class="tb-nav" aria-label="HODG ToolBox"><div class="tb-in"><a class="tb-home" href="../">HODG ToolBox</a><a href="../bidroom/" aria-current="page">Bidroom</a><a href="../quote/">Quote</a><a href="../comp/">Comp</a><a href="../roofing/">Roofing</a><a href="../siding/">Siding</a><a href="../decking/">Decking</a><a href="../rays-list/">Ray's List</a></div></nav>
 <main class="page">
-<h1>Bidroom</h1>
+<div class="ttl"><h1>Bidroom</h1><button class="btn help" id="help"><i aria-hidden="true">?</i>How to use</button></div>
 <p>Price the job, watch your margin, and see how low you can go to win it.</p>
 
 <section class="box job" aria-label="This bid">
@@ -420,6 +429,25 @@ function showImport(name){
     const add=P.map(x=>row({...x,origRetail:x.retail}));rows=go==='add'?rows.filter(used).concat(add):add;if(!rows.length)rows.push(row());if(go==='rep')cuts=[];render();toast('Added '+many(add.length,'item')+(add.some(r=>!r.cost)?'. Costs are next.':''))};
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('dlg').querySelector('.wide'))$('dlg').innerHTML=''});
+
+/* ---- how to use ---- */
+$('help').onclick=()=>{
+  $('dlg').innerHTML=`<div class="ov"><div class="dlg wide" style="max-width:640px" role="dialog" aria-modal="true" aria-labelledby="hwT" tabindex="-1"><h2 id="hwT">How to use Bidroom</h2><ol class="how">
+  <li><h3>Add your items</h3><p>Tap <b>Import PDF</b> and pick a Menards estimate or invoice, then check what it found. You can also type items in, or paste a column from a spreadsheet.</p></li>
+  <li><h3>Fill in retail, cost and quantity</h3><p>Each item shows its GMP, the share of the retail price that’s profit.</p><div class="key"><span class="g hi"><b>25%</b> over 20%</span><span class="g mid"><b>15%</b> 10 to 20%</span><span class="g low"><b>8%</b> under 10%</span></div></li>
+  <li><h3>See how low you can go</h3><p><b>Lowest price</b> is the least you can charge for an item and stay at your GMP floor, which starts at 10%. <b>Room</b> is how much you can still take off.</p></li>
+  <li><h3>Win the bid</h3><p>Under <b>Match a price</b>, type the competitor’s number and pick what to compare it with. If their number includes tax, pick the total with tax. Then tap <b>Cut</b>. The highest margin items drop first, and nothing goes under your floor. You can undo it.</p></li>
+  <li><h3>Give the guest a quote</h3><p><b>Print guest quote</b> or <b>Copy guest quote</b> leaves out cost and margin. <b>Print our copy</b> shows both, so keep that one in the store.</p></li>
+  <li><h3>Save it</h3><p>Name the job and tap <b>Save bid</b>. It’s saved on this device only, so it won’t show up on another phone or computer.</p></li></ol>
+  <div class="tipb"><h3>How GMP works</h3><p>Retail minus cost, divided by retail. An item that costs $8.00 and sells for $10.00 makes $2.00, so it’s 20% GMP.</p></div>
+  <div class="acts dfoot"><button class="btn main" id="hwS">Try a sample bid</button><button class="btn" id="hwX">Close</button></div></div></div>`;
+  const shut=()=>{$('dlg').innerHTML='';$('help').focus()};$('dlg').querySelector('.dlg').focus();$('hwX').onclick=shut;$('dlg').querySelector('.ov').onclick=e=>{if(e.target===e.currentTarget)shut()};
+  $('hwS').onclick=async()=>{
+    $('dlg').innerHTML='';if(dirty()&&!await ask('Open the sample? Changes to the bid on screen aren’t saved.','Open sample'))return;
+    unpack({name:'Sample bid',mode:'match',basis:'sub',amount:'3300',rows:[['Sample drywall sheets','15.00','11.40','80'],['Sample 2x4 studs','4.20','3.50','200'],['Sample shingles','42.00','36.50','30'],['Sample screws','9.00','5.00','12']].map(([desc,retail,cost,qty])=>({desc,retail,cost,qty}))});
+    render();list();mark();draft();$('win').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});toast('Made-up prices. Tap New bid to clear it.');
+  };
+};
 
 /* ---- start ---- */
 learn();$('by').value=get('bidroom-by','');$('good').value=get('bidroom-good','0');$('showR').checked=get('bidroom-reb',true);

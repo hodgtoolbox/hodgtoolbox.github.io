@@ -5,7 +5,7 @@ In-store tools, served at https://hodgtoolbox.github.io/
 | Folder | Tool |
 | --- | --- |
 | `/` | HODG ToolBox home page |
-| `bidroom/` | Bidroom estimating tool |
+| `bidroom/` | Bidroom: job pricing, margin, price to beat, PDF import, guest quotes |
 | `bidroom/bidroom-template.xlsx` | Bidroom template spreadsheet (moved from the Nardsulator repo) |
 | `quote/` | Quote calculator (tax 10.25%, 11% rebate) |
 | `comp/` | Price comp against Home Depot and Lowe's. `sunday.json` is the latest priced comp, `pool.json` is the items that rotate through the weekly list |

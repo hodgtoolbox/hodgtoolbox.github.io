@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bidroom</title>
+<meta name="robots" content="noindex">
 <meta name="theme-color" content="#17222a">
 <link rel="preload" href="../assets/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/barlow-semi-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -42,6 +43,8 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--t-fill);flex:none
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .job{display:grid;grid-template-columns:minmax(0,1.4fr) auto minmax(0,1fr) auto auto;gap:8px;align-items:end}
 .hd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.hd h2{flex:1}
+.how2{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:10px}.how2 span{color:var(--t-soft);font-size:16px}.how2 .seg{margin:0}
+small.err{color:var(--t-bad);font-weight:600}
 .note{background:var(--t-warnbg);border-radius:6px;padding:10px 14px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:16px}
 .note.tip{background:var(--t-actbg)}
 .note span{flex:1 1 260px}
@@ -128,6 +131,7 @@ small{display:block;font-size:14.5px;line-height:1.3;color:var(--t-soft)}
 
 <section class="box">
   <div class="hd"><h2>Items</h2><button class="btn" id="imp">Import PDF</button><input type="file" id="file" accept=".pdf,application/pdf" hidden></div>
+  <div class="how2"><span id="ctL">Type costs as</span><div class="seg" id="ct" role="group" aria-labelledby="ctL"><button data-c="num">Numbers</button><button data-c="let">Cost letters</button></div></div>
   <div class="note" id="miss" hidden></div>
   <div class="note tip" id="past" hidden></div>
   <table id="items"><thead><tr><th>SKU</th><th>Description</th><th>Retail</th><th>Cost</th><th>Qty</th><th class="r">Total</th><th class="r">Profit</th><th class="r">GMP</th><th class="r">Lowest price</th><th></th></tr></thead><tbody id="tb"></tbody></table>
@@ -179,7 +183,7 @@ small{display:block;font-size:14.5px;line-height:1.3;color:var(--t-soft)}
 <script>
 const $=i=>document.getElementById(i),REB=.11,TAX='10.25';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const num=v=>{const n=parseFloat(String(v??'').replace(/[$,\s]/g,''));return n>0?n:0};
+const num=v=>{v=String(v??'').replace(/[$,\s]/g,'');const n=/[a-z]/i.test(v)?0:parseFloat(v);return n>0?n:0};
 const C=v=>Math.round(num(v)*100+1e-6),$$=c=>(c<0?'-$':'$')+(Math.abs(c)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),dec=c=>(c/100).toFixed(2);
 const n0=n=>n.toLocaleString('en-US'),many=(n,w)=>n+' '+w+(n===1?'':'s'),key=s=>String(s??'').replace(/\D/g,''),dash=s=>/^\d{7}$/.test(s)?s.slice(0,3)+'-'+s.slice(3):s;
 const pct=g=>(Math.floor(g*10+1e-6)/10).toFixed(1)+'%';
@@ -235,10 +239,23 @@ function job(){ // what the Win box is being asked for
   return{s,b,a,target:a,need:s.sub-needSub(a,b)};
 }
 
+/* ---- cost letters: ten letters stand for 1 to 9, then 0. ---- */
+const word=String.fromCharCode(76,65,68,89,90,70,85,82,83,72);let letters=get('bidroom-letters',false);
+const hasL=v=>/[a-z]/i.test(v||'');
+function decode(v){ // LA.YZ or LAYZ. Without a point the last two are cents, and one or two letters alone could be either, so those need the point
+  v=String(v).toUpperCase().replace(/[$,\s]/g,'');if(!/^([A-Z]{3,}|[A-Z]+\.[A-Z]{0,2}|\.[A-Z]{1,2})$/.test(v))return null;
+  let n='';for(const c of v){const i=word.indexOf(c);if(c!=='.'&&i<0)return null;n+=c==='.'?'.':(i+1)%10}
+  const cents=n.includes('.')?Math.round(parseFloat(n)*100):+n;return cents>0?dec(cents):null;
+}
+function setCost(r,v){r.code='';r.cost=v;if(hasL(v)){const d=decode(v);if(d){r.cost=d;r.code=v.toUpperCase().replace(/[$,\s]/g,'')}}}
+function drawCt(){document.querySelectorAll('#ct button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.c==='let')===letters))}
+const useLetters=on=>{letters=on;put('bidroom-letters',on);drawCt();render()};
+$('ct').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;useLetters(b.dataset.c==='let')};
+
 /* ---- drawing ---- */
 const FIELD={sku:['SKU',''],desc:['Description',''],retail:['Retail','decimal'],cost:['Cost','decimal'],qty:['Qty','decimal']};
 function render(){
-  $('tb').innerHTML=rows.map(r=>`<tr data-id="${r.id}">`+Object.entries(FIELD).map(([k,[l,m]])=>`<td data-l="${l}"><input data-k="${k}" value="${esc(r[k])}" ${m?`inputmode="${m}" placeholder="${k==='qty'?'0':'0.00'}"`:''} autocomplete="off" aria-label="${l}">${k==='retail'?'<small data-o="was"></small>':''}</td>`).join('')+
+  $('tb').innerHTML=rows.map(r=>`<tr data-id="${r.id}">`+Object.entries(FIELD).map(([k,[l,m]])=>`<td data-l="${l}"><input data-k="${k}" value="${esc(r[k])}" ${m?`inputmode="${k==='cost'&&letters?'text':m}" ${k==='cost'&&letters?'autocapitalize="characters" spellcheck="false"':''} placeholder="${k==='qty'?'0':k==='cost'&&letters?'Letters':'0.00'}"`:''} autocomplete="off" aria-label="${l}">${k==='retail'?'<small data-o="was"></small>':k==='cost'?'<small data-o="code"></small>':''}</td>`).join('')+
     `<td class="o" data-l="Total" data-o="total"></td><td class="o" data-l="Profit" data-o="profit"></td><td class="o g" data-l="GMP" data-o="gmp"></td><td class="o" data-l="Lowest price" data-o="low"></td><td><button class="x" data-x aria-label="Remove this item">&times;</button></td></tr>`).join('');
   calcAll();
 }
@@ -247,6 +264,7 @@ function calcAll(){
   rows.forEach(r=>{
     const tr=$('tb').querySelector(`[data-id="${r.id}"]`);if(!tr)return;const c=calc(r,f),o=k=>tr.querySelector(`[data-o=${k}]`);
     o('was').textContent=c.was?'was '+$$(c.was):'';
+    const t=o('code');t.textContent=r.code?r.code+' = '+$$(c.c):hasL(r.cost)?/^\s*[a-z]{1,2}\s*$/i.test(r.cost)?'Add the decimal point':'Check the letters':'';t.className=!r.code&&hasL(r.cost)?'err':'';
     o('total').innerHTML=c.total?`<b>${$$(c.total)}</b>`:'';
     o('profit').innerHTML=c.gmp!==null&&c.q?`<b>${$$(c.profit)}</b><small>cost ${$$(c.cost)}</small>`:'';
     const g=o('gmp');g.className='o g '+(c.gmp===null?'no':c.gmp>20?'hi':c.gmp>=10?'mid':'low');
@@ -280,7 +298,7 @@ function answer(){
 
 /* ---- typing, pasting, moving around ---- */
 const at=e=>rows.find(r=>r.id==e.target.closest('tr')?.dataset.id);
-$('tb').addEventListener('input',e=>{const r=at(e),k=e.target.dataset.k;if(!r||!k)return;r[k]=e.target.value;if(k==='retail')r.origRetail=r.retail;calcAll()});
+$('tb').addEventListener('input',e=>{const r=at(e),k=e.target.dataset.k;if(!r||!k)return;if(k==='cost')setCost(r,e.target.value);else r[k]=e.target.value;if(k==='retail')r.origRetail=r.retail;calcAll()});
 $('tb').addEventListener('change',e=>{const r=at(e),k=e.target.dataset.k;if(r&&(k==='retail'||k==='cost')&&num(r[k])){r[k]=e.target.value=dec(C(r[k]));if(k==='retail')r.origRetail=r.retail;draft()}if(r&&e.target.dataset.k==='sku'&&!r.desc.trim()&&nameOf(r.sku)){r.desc=nameOf(r.sku);e.target.closest('tr').querySelector('[data-k=desc]').value=r.desc;draft()}});
 $('tb').addEventListener('click',e=>{if(!e.target.closest('[data-x]'))return;const r=at(e),i=rows.indexOf(r);rows.splice(i,1);if(!rows.length)rows.push(row());render()});
 $('tb').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const i=rows.indexOf(at(e));let k=e.target.dataset.k;if(i===rows.length-1){rows.push(row());render();k='sku'}focus(i+1,k)});
@@ -291,7 +309,7 @@ $('tb').addEventListener('paste',e=>{
   let at0=rows.indexOf(at(e));const k0=e.target.dataset.k,L=t.split('\n').map(l=>l.split('\t').map(c=>c.trim())).filter(l=>l.some(Boolean));
   let K=Object.keys(FIELD).slice(Object.keys(FIELD).indexOf(k0));if(k0==='sku'&&L.filter(l=>num(l[1])&&/^[$\d.,\s]+$/.test(l[1])).length>L.length/2)K=['sku','retail','cost','qty'];
   if(k0==='sku'&&L.length>1&&!/\d/.test(L[0].join('')))L.shift();
-  L.forEach((l,i)=>{const r=rows[at0+i]||(rows.push(row()),rows[rows.length-1]);l.slice(0,K.length).forEach((v,j)=>{r[K[j]]=v;if(K[j]==='retail')r.origRetail=v});if(!r.desc.trim())r.desc=nameOf(r.sku)||''});
+  L.forEach((l,i)=>{const r=rows[at0+i]||(rows.push(row()),rows[rows.length-1]);l.slice(0,K.length).forEach((v,j)=>{if(K[j]==='cost')setCost(r,v);else r[K[j]]=v;if(K[j]==='retail')r.origRetail=v});if(!r.desc.trim())r.desc=nameOf(r.sku)||''});
   render();toast('Pasted '+many(L.length,'row'));
 });
 $('add').onclick=()=>{rows.push(row());render();focus(rows.length-1,'sku')};
@@ -309,7 +327,7 @@ $('orig').onclick=()=>{rows.forEach(r=>{if(C(r.origRetail)>C(r.retail))r.retail=
 
 /* ---- saving on this device ---- */
 const saves=()=>get('bidroomSaves',{})||{};
-const pack=()=>({name:$('job').value.trim(),rows:rows.filter(used).map(({id,...r})=>r),delivery:$('dlv').value,tax:$('tax').value,mode,basis:$('basis').value,amount:$('amt').value,reduceTarget:mode==='off'?$('amt').value:'',gmpFloor:$('floor').value});
+const pack=()=>({name:$('job').value.trim(),rows:rows.filter(used).map(({id,code,...r})=>r),delivery:$('dlv').value,tax:$('tax').value,mode,basis:$('basis').value,amount:$('amt').value,reduceTarget:mode==='off'?$('amt').value:'',gmpFloor:$('floor').value});
 const mark=()=>{lastSaved=JSON.stringify(pack())},dirty=()=>rows.some(used)&&JSON.stringify(pack())!==lastSaved;
 let ready=false;const draft=()=>{if(ready)put('bidroom-draft',{...pack(),lastSaved,open:$('saved').value})};
 function unpack(d){
@@ -434,7 +452,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('dlg').querySelec
 $('help').onclick=()=>{
   $('dlg').innerHTML=`<div class="ov"><div class="dlg wide" style="max-width:640px" role="dialog" aria-modal="true" aria-labelledby="hwT" tabindex="-1"><h2 id="hwT">How to use Bidroom</h2><ol class="how">
   <li><h3>Add your items</h3><p>Tap <b>Import PDF</b> and pick a Menards estimate or invoice, then check what it found. You can also type items in, or paste a column from a spreadsheet.</p></li>
-  <li><h3>Fill in retail, cost and quantity</h3><p>Each item shows its GMP, the share of the retail price that’s profit.</p><div class="key"><span class="g hi"><b>25%</b> over 20%</span><span class="g mid"><b>15%</b> 10 to 20%</span><span class="g low"><b>8%</b> under 10%</span></div></li>
+  <li><h3>Fill in retail, cost and quantity</h3><p>Each item shows its GMP, the share of the retail price that’s profit. To enter a cost in letters, tap <b>Cost letters</b> and type it with its decimal point. It turns into dollars.</p><div class="key"><span class="g hi"><b>25%</b> over 20%</span><span class="g mid"><b>15%</b> 10 to 20%</span><span class="g low"><b>8%</b> under 10%</span></div></li>
   <li><h3>See how low you can go</h3><p><b>Lowest price</b> is the least you can charge for an item and stay at your GMP floor, which starts at 10%. <b>Room</b> is how much you can still take off.</p></li>
   <li><h3>Win the bid</h3><p>Under <b>Match a price</b>, type the competitor’s number and pick what to compare it with. If their number includes tax, pick the total with tax. Then tap <b>Cut</b>. The highest margin items drop first, and nothing goes under your floor. You can undo it.</p></li>
   <li><h3>Give the guest a quote</h3><p><b>Print guest quote</b> or <b>Copy guest quote</b> leaves out cost and margin. <b>Print our copy</b> shows both, so keep that one in the store.</p></li>
@@ -453,7 +471,7 @@ $('help').onclick=()=>{
 learn();$('by').value=get('bidroom-by','');$('good').value=get('bidroom-good','0');$('showR').checked=get('bidroom-reb',true);
 const d0=get('bidroom-draft',null);
 if(d0&&d0.rows?.length){unpack(d0);lastSaved=d0.lastSaved||'';list(d0.open)}else{unpack({});rows=[row(),row(),row()];list();mark()}
-render();ready=true;
+drawCt();render();ready=true;
 $('saved').addEventListener('mousedown',learn);addEventListener('storage',()=>{learn();list($('saved').value)});
 Promise.all(['pool','sunday'].map(f=>fetch(`../comp/${f}.json`).then(r=>r.ok?r.json():0).catch(()=>0))).then(a=>a.forEach(j=>j&&j.items.forEach(x=>names[key(x.sku)]=x.desc)));
 </script>

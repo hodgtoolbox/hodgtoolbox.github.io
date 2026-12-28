@@ -276,6 +276,9 @@ header{padding:10px max(20px,calc((100% - 1160px)/2))}
 .pi-warn{color:var(--t-warn)}
 .pi-link{margin-top:8px;min-height:44px;padding:0 14px;border-radius:6px;border:1.5px solid var(--t-act);background:var(--t-sheet);color:var(--t-act);font:600 15px var(--t-font);cursor:pointer}
 .parse-item.pi-out{opacity:.7}
+.confirm-live{background:var(--t-warnbg);color:var(--t-warn);border-radius:6px;padding:8px 10px;margin:10px 0 0;font-size:15px}
+.confirm-live[hidden]{display:none}
+.started .btn-sold{flex:0 0 auto}
 .pi-off{margin-top:4px;color:var(--t-warn);font-size:14px;font-weight:600}
 .pi-linked{margin-top:4px;color:var(--t-good);font-size:14px;font-weight:600}
 .parse-count{font-size:16px}
@@ -402,10 +405,11 @@ header{padding:10px max(20px,calc((100% - 1160px)/2))}
 <div class="modal-bg" id="confirmSoldModal" role="dialog" aria-modal="true">
   <div class="modal" style="width:380px">
     <h2>Mark as sold out?</h2>
-    <p class="confirm-msg">Mark <span class="confirm-item-name" id="confirmItemName"></span> as sold out? It will be hidden and removed after <b>7 days</b>.</p>
+    <p class="confirm-msg">Mark <span class="confirm-item-name" id="confirmItemName"></span> as sold out? <span id="confirmWhat">It will be hidden and removed after <b>7 days</b>.</span></p>
+    <p class="confirm-live" id="confirmLive" hidden></p>
     <div class="modal-actions">
       <button class="btn btn-ghost" onclick="closeConfirmSold()">Cancel</button>
-      <button class="btn btn-danger" onclick="confirmSoldOut()">Mark sold out</button>
+      <button class="btn btn-danger" id="confirmSoldBtn" onclick="confirmSoldOut()">Mark sold out</button>
     </div>
   </div>
 </div>
@@ -722,7 +726,7 @@ async function purgeSoldOut(feedOk){
       delete so[sid];changed=true;
       var l=allListingsCache.find(function(x){return sidOf(x)===sid;});
       if(l&&l.uploaded){try{await removeUploadedListing(l);}catch(e){}}
-      else ret[sid]=now;
+      else if(!/^rl_/.test(sid))ret[sid]=now;
     }
   }
   if(changed){setSoldOut(so);setRetired(ret);}
@@ -957,7 +961,26 @@ async function repairUploads(){
 }
 
 // -- SOLD OUT --
-function promptSoldOut(sid,name){pendingSoldSid=sid;document.getElementById('confirmItemName').textContent=name;openModal('confirmSoldModal');}
+// Before marking sold out, check the item against the latest Ray's List check and say so if it's still listed
+function stillListed(sid){
+  if(!feed||(feedState!=='ok'&&feedState!=='incomplete'))return null;
+  var st=startedListings.find(function(x){return x.id===sid;});
+  if(st)return st;
+  var l=allListingsCache.find(function(x){return sidOf(x)===sid;});
+  if(!l||!listingIsLive(l,liveSkuSet(feed),sharedSkuNames(feed)))return null;
+  return fromFeed({sku:l.sku,name:l.name,was:l.uploaded?l.was:l.tagWas})||{};
+}
+function promptSoldOut(sid,name){
+  pendingSoldSid=sid;document.getElementById('confirmItemName').textContent=name;
+  var started=/^rl_/.test(sid),live=stillListed(sid),el=document.getElementById('confirmLive');
+  document.getElementById('confirmWhat').innerHTML=started?'It moves to Sold out. If Ray&#39;s List still shows it after <b>7 days</b>, it comes back here.':'It will be hidden and removed after <b>7 days</b>.';
+  if(live){
+    var when=new Date(feedCheckedMs(feed)).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+    el.innerHTML='<b>Ray&#39;s List still shows this item</b> as of '+esc(when)+'. Are you sure it&#39;s sold out?';
+  }
+  el.hidden=!live;document.getElementById('confirmSoldBtn').textContent=live?'Yes, it&#39;s sold out'.replace('&#39;','\u2019'):'Mark sold out';
+  openModal('confirmSoldModal');
+}
 function closeConfirmSold(){pendingSoldSid=null;closeModal('confirmSoldModal');}
 function confirmSoldOut(){
   if(!pendingSoldSid)return;var so=getSoldOut();so[pendingSoldSid]=Date.now();setSoldOut(so);
@@ -1296,7 +1319,7 @@ function syncNoteHtml(){
   var parts=['Checked against Ray&#39;s List for Hodgkins <b>'+esc(when)+'</b>.'];
   var h=feed._result?feed._result.hidden:0;
   if(h)parts.push('<b>'+h+'</b> item'+(h!==1?'s':'')+' no longer listed moved to Sold out.');
-  if(startedListings.length)parts.push('<b>'+startedListings.length+'</b> new building materials listing'+(startedListings.length!==1?'s need':' needs')+' a bin tag.');
+  var os=openStarted().length;if(os)parts.push('<b>'+os+'</b> new building materials listing'+(os!==1?'s need':' needs')+' a bin tag.');
   var pcN=changedCount();if(pcN)parts.push('<b>'+pcN+'</b> tag'+(pcN!==1?'s print':' prints')+' an old price and need'+(pcN!==1?'':'s')+' a new PDF.');
   return {warn:false,html:parts.join(' ')};
 }
@@ -1304,9 +1327,15 @@ function renderSyncNote(){
   var el=document.getElementById('syncNote');if(!el)return;
   var n=syncNoteHtml();
   el.innerHTML=n?n.html:'';el.classList.toggle('warn',!!(n&&n.warn));
-  var c=document.getElementById('needTagCount'),need=startedListings.length+changedCount();if(c)c.textContent=need?'('+need+')':'';
+  var c=document.getElementById('needTagCount'),need=openStarted().length+changedCount();if(c)c.textContent=need?'('+need+')':'';
 }
-function startedCardHtml(l){
+// Needs bin tag cards not marked sold out
+function openStarted(){var so=getSoldOut();return startedListings.filter(function(l){return !so[l.id];});}
+function startedCardHtml(l,soldAt){
+  if(soldAt){var dl=Math.max(0,Math.ceil((SOLD_OUT_DAYS*86400000-(Date.now()-soldAt))/86400000));
+    return '<div class="card started sold-out"><div class="card-badges"><span class="badge badge-new">Needs bin tag</span><span class="badge badge-soldout">Sold out ('+dl+'d left)</span></div>'+
+      '<div class="card-name">'+esc(l.name)+'</div><div class="card-sku">'+(l.sku?'SKU '+esc(displaySku(l.sku)):'SKU not read yet')+'</div>'+
+      '<div class="card-actions"><div class="card-secondary"><button class="btn-restore" data-action="restore" data-sid="'+esc(l.id)+'">Restore</button></div></div></div>';}
   var link=l.links[0]?'<a class="link-menards" href="https://www.menards.com/main/'+esc(l.links[0])+'.htm" target="_blank" rel="noopener">See it on Ray&#39;s List</a>':'';
   return '<div class="card started">' +
     '<div class="card-badges"><span class="badge badge-new">Needs bin tag</span></div>' +
@@ -1314,7 +1343,7 @@ function startedCardHtml(l){
     '<div class="card-sku">'+(l.sku?'SKU '+esc(displaySku(l.sku)):'SKU not read yet')+'</div>' +
     (l.was||l.now?'<div class="card-price"><span class="was">'+esc(l.was)+'</span><span class="now">'+esc(l.now)+'</span><span class="unit">'+esc(l.unit)+'</span></div>':'') +
     (l.qty?'<div class="card-qty">'+l.qty+' on Ray&#39;s List at Hodgkins</div>':'') +
-    '<div class="card-actions"><button class="btn-addtag" data-action="addtag" data-key="'+esc(l.id)+'">Add bin tag PDF</button>'+link+'</div>' +
+    '<div class="card-actions"><button class="btn-addtag" data-action="addtag" data-key="'+esc(l.id)+'">Add bin tag PDF</button>'+link+'<button class="btn-sold" data-action="sold" data-sid="'+esc(l.id)+'" data-name="'+esc(l.name)+'">Sold out</button></div>' +
   '</div>';
 }
 
@@ -1346,14 +1375,15 @@ function render(){
     if(activeType==='needtag')return mq&&!isSold&&!!priceChange(l);
     return mq&&!isSold&&(activeType==='all'||l.type===activeType);
   });
-  var started=(activeType==='all'||activeType==='needtag')?startedListings.filter(function(l){return matches(l,q,qDigits);}):[];
+  var started=(activeType==='all'||activeType==='needtag')?openStarted().filter(function(l){return matches(l,q,qDigits);}):
+    activeType==='soldout'?startedListings.filter(function(l){return so[l.id]&&matches(l,q,qDigits);}):[];
   var sort=document.getElementById('sort').value;
   filtered.sort(function(a,b){return sort==='name'?a.name.localeCompare(b.name,undefined,{numeric:true}):sort==='sku'?skuDigits(a.sku).localeCompare(skuDigits(b.sku)):(b.addedAt||Date.parse(b.date)||0)-(a.addedAt||Date.parse(a.date)||0);});
   var hold=activeType==='all'&&!q&&filtered.length?started.length:0;
   if(!hold)filtered=filtered.concat(started);
   renderSyncNote();
   var gone=getGone();
-  document.getElementById('statTotal').textContent=all.length+startedListings.length;
+  document.getElementById('statTotal').textContent=all.length+openStarted().length;
   document.getElementById('statShowing').textContent=filtered.length;
   var grid=document.getElementById('grid'),empty=document.getElementById('emptyState');
   if(!filtered.length){
@@ -1363,7 +1393,7 @@ function render(){
   }
   empty.style.display='none';
   grid.innerHTML=filtered.map(function(l){
-    if(l.started)return startedCardHtml(l);
+    if(l.started)return startedCardHtml(l,so[l.id]);
     var sid=sidOf(l);var isSold=!!so[sid];
     var daysLeft='';
     if(isSold){var d=Math.max(0,Math.ceil((SOLD_OUT_DAYS*86400000-(Date.now()-so[sid]))/86400000));daysLeft=' ('+d+'d left)';}

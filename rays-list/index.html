@@ -275,6 +275,7 @@ header{padding:10px max(20px,calc((100% - 1160px)/2))}
 .pi-more button{border:0;background:none;color:var(--t-act);font-weight:600;font-size:15px;min-height:40px;padding:0 6px;cursor:pointer}
 .pi-warn{color:var(--t-warn)}
 .pi-link{margin-top:8px;min-height:44px;padding:0 14px;border-radius:6px;border:1.5px solid var(--t-act);background:var(--t-sheet);color:var(--t-act);font:600 15px var(--t-font);cursor:pointer}
+.parse-item.pi-out{opacity:.7}
 .pi-off{margin-top:4px;color:var(--t-warn);font-size:14px;font-weight:600}
 .pi-linked{margin-top:4px;color:var(--t-good);font-size:14px;font-weight:600}
 .parse-count{font-size:16px}
@@ -805,6 +806,8 @@ async function handleFiles(files){
     });
   }
   pendingParsed=linkToStarted(pendingParsed,pendingStartCard,feed);
+  // Tags for items that aren't on Ray's List now start out of the save; one tap keeps one
+  pendingParsed.forEach(function(l){l.out=offList(l);});
   pendingParsed.sort(function(a,b){return !!b.check-!!a.check;}).forEach(function(l){l.edit=!!l.check;});
   if(pendingParsed.length)showParsePreview();else nextByHand();
 }
@@ -821,27 +824,27 @@ function offList(l){
   return !listingIsLive(l,liveSkuSet(feed),sharedSkuNames(feed));
 }
 function showParsePreview(){
-  var n=pendingParsed.length,bad=pendingParsed.filter(function(l){return l.check;}).length,html='Found <b>'+n+'</b> item'+(n!==1?'s':'')+'.';
+  var all=pendingParsed.length,kept=pendingParsed.filter(function(l){return !l.out;}),n=kept.length,bad=kept.filter(function(l){return l.check;}).length,html='Found <b>'+all+'</b> item'+(all!==1?'s':'')+'.';
   if(bad)html+=' Please check the '+(bad>1?bad+' marked ones':'marked one')+'.';
   if(pendingByHand.length)html+=' '+pendingByHand.length+' file'+(pendingByHand.length>1?'s':'')+' couldn&#39;t be read, so you&#39;ll type '+(pendingByHand.length>1?'those':'that one')+' in next.';
-  var off=pendingParsed.filter(offList).length;
-  if(off)html+=' <span class="pi-warn">'+(off===n?(n>1?'None of these is':'This one isn&#39;t'):off+' of these '+(off>1?'aren&#39;t':'isn&#39;t'))+' on Ray&#39;s List now.</span> <button type="button" class="pi-link" data-pa="dropoff">Leave out '+(off===1?'that one':'those '+off)+'</button>';
+  var out=all-n;
+  if(out)html+=' <span class="pi-warn">'+(out===all?(all>1?'None of these is':'It isn&#39;t'):out+' of these '+(out>1?'aren&#39;t':'isn&#39;t'))+' on Ray&#39;s List now, so '+(out>1?'they&#39;re':'it&#39;s')+' left out.</span> Tap <i>Keep it</i> on a new tag that isn&#39;t posted yet.';
   var unlinked=pendingStartCard&&!pendingParsed.some(function(l){return l.linked;});
   if(unlinked)html+=' <b class="pi-warn">None of these matched '+esc(pendingStartCard.name)+' by itself. If one of them is its tag, tap <i>It&#39;s this one</i> on it.</b>';
   document.getElementById('parseCount').innerHTML=html;
   document.getElementById('parsePreview').innerHTML=pendingParsed.map(function(l,i){
     var b=function(t,s){return '<button type="button" data-pi="type" data-i="'+i+'" data-v="'+t+'" aria-pressed="'+(l.type===t)+'">'+s+'</button>';};
-    return '<div class="parse-item'+(l.check?' pi-check':'')+'"><div class="parse-item-info">'+
+    return '<div class="parse-item'+(l.check&&!l.out?' pi-check':'')+(l.out?' pi-out':'')+'"><div class="parse-item-info">'+
       (l.edit?'<label>Product name<input type="text" data-pf="name" data-i="'+i+'" value="'+esc(l.name)+'"></label><label>SKU<input type="text" inputmode="numeric" data-pf="sku" data-i="'+i+'" value="'+esc(displaySku(l.sku))+'"></label>'
         :'<div class="pi-name">'+esc(l.name)+'</div><div class="pi-sku">SKU '+esc(displaySku(l.sku))+'</div>')+
       '<div class="pi-price">'+priceLine(l)+(l.tags>1?', '+l.tags+' tags':'')+(here(l)?'. Replaces the one here now.':'')+'</div>'+
-      (offList(l)?'<div class="pi-off">Not on Ray&#39;s List now</div>':'')+
+      (offList(l)?'<div class="pi-off">Not on Ray&#39;s List now. '+(l.out?'Left out.':'Kept.')+'</div><button type="button" class="pi-link" data-pi="'+(l.out?'keep':'out')+'" data-i="'+i+'">'+(l.out?'Keep it':'Leave out')+'</button>':'')+
       (l.linked&&pendingStartCard?'<div class="pi-linked">Tag for this card'+(l.tagSku?', scanned as SKU '+esc(displaySku(l.tagSku)):'')+'</div>':'')+
       (unlinked?'<button type="button" class="pi-link" data-pi="link" data-i="'+i+'">It&#39;s this one</button>':'')+'</div>'+
       '<div class="pi-side"><div class="pi-type" role="group" aria-label="Kind of tag">'+b('label','Label')+b('bintag','Bin tag')+'</div>'+
       '<div class="pi-more"><button type="button" data-pi="edit" data-i="'+i+'">'+(l.edit?'Done':'Edit')+'</button><button type="button" data-pi="skip" data-i="'+i+'">Leave out</button></div></div></div>';
   }).join('');
-  document.getElementById('saveAllBtn').textContent='Save '+n+' item'+(n!==1?'s':'');
+  var sb=document.getElementById('saveAllBtn');sb.textContent=n?'Save '+n+' item'+(n!==1?'s':''):'Nothing to save';sb.disabled=!n;
   openModal('parseModal');
 }
 document.getElementById('parsePreview').addEventListener('click',function(e){
@@ -849,14 +852,10 @@ document.getElementById('parsePreview').addEventListener('click',function(e){
   var i=+b.dataset.i,l=pendingParsed[i];
   if(b.dataset.pi==='type')l.type=b.dataset.v;
   else if(b.dataset.pi==='edit'){l.edit=!l.edit;if(!l.edit)l.check=false;}
-  else if(b.dataset.pi==='link'){if(pendingStartCard)linkTo(l,pendingStartCard);}
+  else if(b.dataset.pi==='link'){if(pendingStartCard){linkTo(l,pendingStartCard);l.out=false;}}
+  else if(b.dataset.pi==='keep')l.out=false;
+  else if(b.dataset.pi==='out')l.out=true;
   else{pendingParsed.splice(i,1);if(!pendingParsed.length){closeModal('parseModal');nextByHand();return;}}
-  showParsePreview();
-});
-document.getElementById('parseCount').addEventListener('click',function(e){
-  if(!e.target.closest('[data-pa=dropoff]'))return;
-  pendingParsed=pendingParsed.filter(function(l){return !offList(l);});
-  if(!pendingParsed.length){closeModal('parseModal');nextByHand();return;}
   showParsePreview();
 });
 document.getElementById('parsePreview').addEventListener('input',function(e){
@@ -885,11 +884,12 @@ async function saveListings(list){
   return replaced;
 }
 async function confirmParsedListings(){
-  if(!pendingParsed.length)return;
-  if(pendingParsed.some(function(l){return !l.name||!/^\d{7}$/.test(skuDigits(l.sku));})){showToast('Each item needs a name and a 7-digit SKU',true);return;}
+  var list=pendingParsed.filter(function(l){return !l.out;});
+  if(!list.length)return;
+  if(list.some(function(l){return !l.name||!/^\d{7}$/.test(skuDigits(l.sku));})){showToast('Each item needs a name and a 7-digit SKU',true);return;}
   var btn=document.getElementById('saveAllBtn');btn.disabled=true;btn.textContent='Saving...';
   try{
-    var n=pendingParsed.length,r=await saveListings(pendingParsed);
+    var n=list.length,r=await saveListings(list);
     pendingParsed=[];closeModal('parseModal');render();
     showToast((n-r?(n-r)+' added':'')+(n-r&&r?', ':'')+(r?r+' updated':''));
     nextByHand();

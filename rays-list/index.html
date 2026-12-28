@@ -275,6 +275,7 @@ header{padding:10px max(20px,calc((100% - 1160px)/2))}
 .pi-more button{border:0;background:none;color:var(--t-act);font-weight:600;font-size:15px;min-height:40px;padding:0 6px;cursor:pointer}
 .pi-warn{color:var(--t-warn)}
 .pi-link{margin-top:8px;min-height:44px;padding:0 14px;border-radius:6px;border:1.5px solid var(--t-act);background:var(--t-sheet);color:var(--t-act);font:600 15px var(--t-font);cursor:pointer}
+.pi-off{margin-top:4px;color:var(--t-warn);font-size:14px;font-weight:600}
 .pi-linked{margin-top:4px;color:var(--t-good);font-size:14px;font-weight:600}
 .parse-count{font-size:16px}
 }
@@ -814,10 +815,17 @@ function priceLine(l){
   if(!l.was&&!l.now)return 'No price found';
   return (l.was?esc(l.was)+' &rarr; ':'')+esc(l.now||'')+' '+esc(l.unit||'');
 }
+// A scanned tag for an item that isn't on Ray's List now, by a recent full check. It may be sold, or not posted yet.
+function offList(l){
+  if(!feed||feedState!=='ok'||l.linked)return false;
+  return !listingIsLive(l,liveSkuSet(feed),sharedSkuNames(feed));
+}
 function showParsePreview(){
   var n=pendingParsed.length,bad=pendingParsed.filter(function(l){return l.check;}).length,html='Found <b>'+n+'</b> item'+(n!==1?'s':'')+'.';
   if(bad)html+=' Please check the '+(bad>1?bad+' marked ones':'marked one')+'.';
   if(pendingByHand.length)html+=' '+pendingByHand.length+' file'+(pendingByHand.length>1?'s':'')+' couldn&#39;t be read, so you&#39;ll type '+(pendingByHand.length>1?'those':'that one')+' in next.';
+  var off=pendingParsed.filter(offList).length;
+  if(off)html+=' <span class="pi-warn">'+(off===n?(n>1?'None of these is':'This one isn&#39;t'):off+' of these '+(off>1?'aren&#39;t':'isn&#39;t'))+' on Ray&#39;s List now.</span> <button type="button" class="pi-link" data-pa="dropoff">Leave out '+(off===1?'that one':'those '+off)+'</button>';
   var unlinked=pendingStartCard&&!pendingParsed.some(function(l){return l.linked;});
   if(unlinked)html+=' <b class="pi-warn">None of these matched '+esc(pendingStartCard.name)+' by itself. If one of them is its tag, tap <i>It&#39;s this one</i> on it.</b>';
   document.getElementById('parseCount').innerHTML=html;
@@ -827,6 +835,7 @@ function showParsePreview(){
       (l.edit?'<label>Product name<input type="text" data-pf="name" data-i="'+i+'" value="'+esc(l.name)+'"></label><label>SKU<input type="text" inputmode="numeric" data-pf="sku" data-i="'+i+'" value="'+esc(displaySku(l.sku))+'"></label>'
         :'<div class="pi-name">'+esc(l.name)+'</div><div class="pi-sku">SKU '+esc(displaySku(l.sku))+'</div>')+
       '<div class="pi-price">'+priceLine(l)+(l.tags>1?', '+l.tags+' tags':'')+(here(l)?'. Replaces the one here now.':'')+'</div>'+
+      (offList(l)?'<div class="pi-off">Not on Ray&#39;s List now</div>':'')+
       (l.linked&&pendingStartCard?'<div class="pi-linked">Tag for this card'+(l.tagSku?', scanned as SKU '+esc(displaySku(l.tagSku)):'')+'</div>':'')+
       (unlinked?'<button type="button" class="pi-link" data-pi="link" data-i="'+i+'">It&#39;s this one</button>':'')+'</div>'+
       '<div class="pi-side"><div class="pi-type" role="group" aria-label="Kind of tag">'+b('label','Label')+b('bintag','Bin tag')+'</div>'+
@@ -842,6 +851,12 @@ document.getElementById('parsePreview').addEventListener('click',function(e){
   else if(b.dataset.pi==='edit'){l.edit=!l.edit;if(!l.edit)l.check=false;}
   else if(b.dataset.pi==='link'){if(pendingStartCard)linkTo(l,pendingStartCard);}
   else{pendingParsed.splice(i,1);if(!pendingParsed.length){closeModal('parseModal');nextByHand();return;}}
+  showParsePreview();
+});
+document.getElementById('parseCount').addEventListener('click',function(e){
+  if(!e.target.closest('[data-pa=dropoff]'))return;
+  pendingParsed=pendingParsed.filter(function(l){return !offList(l);});
+  if(!pendingParsed.length){closeModal('parseModal');nextByHand();return;}
   showParsePreview();
 });
 document.getElementById('parsePreview').addEventListener('input',function(e){

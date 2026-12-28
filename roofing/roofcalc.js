@@ -37,20 +37,26 @@
   function num(v) {
     if (typeof v === 'number') return v;
     if (v === null || v === undefined || v === '') return NaN;
-    return parseLength(v);
+    return parseLength(typeof v === 'string' ? v.replace(/\s*%\s*$/, '') : v); // 15% reads as 15
   }
   function fmt(x, d) {
     var r = round(x, d === undefined ? 2 : d);
     return r.toLocaleString('en-US', { maximumFractionDigits: d === undefined ? 2 : d });
   }
 
-  // Accepts 12, 12.5, 12' 6", 12'6, 12 ft 6 in, 6". Returns feet, or NaN.
+  // 12 1/2, 12-1/2 and 1/2 become 12.5, 12.5 and 0.5
+  function fractions(s) {
+    return s.replace(/(\d+)(?:\s+|-)(\d+)\/(\d+)/g, function (m, a, b, c) { return +c ? String(+a + b / c) : m; })
+      .replace(/(^|[^\d.])(\d+)\/(\d+)/g, function (m, p, b, c) { return +c ? p + String(b / c) : m; });
+  }
+  // Accepts 12, 12.5, 12 1/2, 12' 6", 12'6, 12'-6 1/2", 12 ft 6 in, 6". Returns feet, or NaN.
   function parseLength(v) {
     if (typeof v === 'number') return v;
     var s = String(v).trim().toLowerCase().replace(/,/g, '');
     if (!s) return NaN;
+    s = fractions(s);
     if (/^-?\d*\.?\d+$/.test(s)) return parseFloat(s);
-    var m = s.match(/^(\d*\.?\d+)\s*(?:'|ft|feet|foot)\s*(?:(\d*\.?\d+)\s*(?:"|''|in|inch|inches)?)?$/);
+    var m = s.match(/^(\d*\.?\d+)\s*(?:'|ft|feet|foot)\s*-?\s*(?:(\d*\.?\d+)\s*(?:"|''|in|inch|inches)?)?$/);
     if (m) return parseFloat(m[1]) + (m[2] ? parseFloat(m[2]) / 12 : 0);
     m = s.match(/^(\d*\.?\d+)\s*(?:"|''|in|inch|inches)$/);
     if (m) return parseFloat(m[1]) / 12;

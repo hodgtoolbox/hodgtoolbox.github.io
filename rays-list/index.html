@@ -689,9 +689,11 @@ function setRetired(o){lsSet('raysRetired',o);}
 function nowDate(){return new Date().toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'numeric'});}
 function sidOf(l){return l.id||(l.sku+'_'+l.name);}
 
-async function purgeSoldOut(){
-  var so=getSoldOut(),ret=getRetired(),now=Date.now(),changed=false;
+// An item the check hid is only removed for good once a fresh check still doesn't list it
+async function purgeSoldOut(feedOk){
+  var so=getSoldOut(),ret=getRetired(),gone=getGone(),now=Date.now(),changed=false;
   for(var sid in so){
+    if(gone[sid]&&!feedOk)continue;
     if(now-so[sid]>SOLD_OUT_DAYS*86400000){
       delete so[sid];changed=true;
       var l=allListingsCache.find(function(x){return sidOf(x)===sid;});
@@ -739,7 +741,10 @@ async function init(){
     var purged=await purgeSoldOut();
     if(purged){uploadedListings=await idbGetAll('listings');getAllListings();}
   }catch(e){showToast('Saved uploads could not be opened on this device',true);}
-  try{await syncWithFeed();}catch(e){}
+  try{
+    await syncWithFeed();
+    if(feedState==='ok'&&await purgeSoldOut(true)){uploadedListings=await idbGetAll('listings');getAllListings();startedListings=planStarted(feed,getAllListings(),Date.now());}
+  }catch(e){}
   render();
   try{
     var fixed=await repairUploads();
@@ -1092,7 +1097,7 @@ var FEED_STORE_ID=3206;
 var FEED_MAX_AGE_DAYS=3;     // an older check removes nothing
 var UPLOAD_GRACE_DAYS=2;     // a fresh upload is never removed before Menards has had time to post it
 var FEED_MIN_LISTINGS=10;    // a near-empty check is treated as a failed read
-var feed=null,feedState='none',startedListings=[];
+var feed=null,feedState='loading',startedListings=[];
 function getGone(){return lsGet('raysGone',{})||{};}
 function setGone(o){lsSet('raysGone',o);}
 function getKeep(){return lsGet('raysKeep',{})||{};}
@@ -1215,23 +1220,26 @@ async function loadFeed(){
       return r.ok?await r.json():null;
     }catch(e){return null;}finally{clearTimeout(tm);}
   }));
-  return got.filter(Boolean).sort(function(a,b){return feedCheckedMs(b)-feedCheckedMs(a);})[0]||null;
+  // the newest copy that can be used, or else the newest copy
+  var now=Date.now(),all=got.filter(Boolean).sort(function(a,b){return feedCheckedMs(b)-feedCheckedMs(a);});
+  return all.filter(function(f){return feedStatus(f,now)==='ok';})[0]||all[0]||null;
 }
 async function syncWithFeed(){
   feed=await loadFeed();
   var now=Date.now();feedState=feedStatus(feed,now);
-  var all=getAllListings(),so=getSoldOut(),gone=getGone(),keep=getKeep();
+  var all=getAllListings(),so=getSoldOut(),gone=getGone(),keep=getKeep(),ret=getRetired();
   var p=planSync(feed,all,so,gone,keep,now);
-  p.back.forEach(function(sid){delete so[sid];delete gone[sid];});
+  p.back.forEach(function(sid){delete so[sid];delete gone[sid];delete ret[sid];});
   p.dropKeep.forEach(function(d){delete keep[d];});
   p.hide.forEach(function(h){so[h.sid]=now;gone[h.sid]={sku:h.sku,at:now};});
-  if(p.back.length||p.dropKeep.length||p.hide.length){setSoldOut(so);setGone(gone);setKeep(keep);}
+  if(p.back.length||p.dropKeep.length||p.hide.length){setSoldOut(so);setGone(gone);setKeep(keep);if(p.back.length)setRetired(ret);}
   startedListings=planStarted(feed,getAllListings(),now);
   feed&&(feed._result={hidden:p.hide.length,back:p.back.length,unseen:p.unseen});
   return p;
 }
 function syncNoteHtml(){
-  if(feedState==='none'||!feed)return '';
+  if(feedState==='loading')return '';
+  if(feedState==='none'||!feed)return {warn:true,html:'Ray&#39;s List couldn&#39;t be reached just now, so nothing was removed and new listings can&#39;t be shown.'};
   var when=new Date(feedCheckedMs(feed)).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
   if(feedState==='stale')return {warn:true,html:'Ray&#39;s List was last checked '+esc(when)+'. That is too old, so nothing was removed.'};
   if(feedState==='incomplete')return {warn:true,html:'The last Ray&#39;s List check ('+esc(when)+') did not read the whole list, so nothing was removed.'};
@@ -1300,7 +1308,7 @@ function render(){
   var grid=document.getElementById('grid'),empty=document.getElementById('emptyState');
   if(!filtered.length){
     grid.innerHTML='';empty.style.display='block';drawPicked();drawPickAll();
-    document.getElementById('emptyText').innerHTML=activeType==='soldout'&&!q?'Nothing is marked sold out.':activeType==='needtag'&&!q?'Every building materials listing on Ray&#39;s List has its bin tag here.':'No listings match your search.<br>Try a different item name or SKU.';
+    document.getElementById('emptyText').innerHTML=activeType==='soldout'&&!q?'Nothing is marked sold out.':activeType==='needtag'&&!q?(feedState==='none'||feedState==='stale'||feedState==='wrongstore'?'New listings can&#39;t be shown until Ray&#39;s List is checked again.':'Every building materials listing on Ray&#39;s List has its bin tag here.'):'No listings match your search.<br>Try a different item name or SKU.';
     return;
   }
   empty.style.display='none';

@@ -1,0 +1,43 @@
+name: Ray's List copy from the old address
+
+# The daily Ray's List check still saves its feed at the site's old address (cashtillo.github.io).
+# This copies that feed here whenever it is newer, so this site has it too, offline copy included.
+# Once the daily check saves here directly, this can be deleted.
+on:
+  schedule:
+    - cron: "40 */3 * * *"   # every 3 hours
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rays-list-sync
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy the feed if it is newer and looks right
+        run: |
+          curl -fsSL "https://cashtillo.github.io/rays-list/hodgkins.json?t=$(date +%s)" -o /tmp/old.json
+          node -e '
+            const fs=require("fs");
+            const a=JSON.parse(fs.readFileSync("/tmp/old.json","utf8"));
+            let b={};try{b=JSON.parse(fs.readFileSync("rays-list/hodgkins.json","utf8"))}catch(e){}
+            const t=x=>Date.parse(x&&x.checkedAt)||0;
+            if(Number(a.storeId)!==3206||!Array.isArray(a.listings)||!t(a)){console.log("Old address feed does not look right, nothing copied");process.exit(0)}
+            if(t(a)<=t(b)){console.log("Already up to date");process.exit(0)}
+            fs.writeFileSync("rays-list/hodgkins.json",JSON.stringify(a,null,2)+"\n");console.log("Copied the check from",a.checkedAt);
+          '
+      - name: Save
+        run: |
+          if git diff --quiet -- rays-list/hodgkins.json; then echo "No change"; exit 0; fi
+          git config user.name "rays-list-check"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add rays-list/hodgkins.json
+          git commit -m "Ray's List feed copied from the old address"
+          git push

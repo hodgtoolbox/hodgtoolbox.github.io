@@ -202,7 +202,7 @@ $('add').onclick=()=>{
 };
 const vtxt=s=>num(s.v)&&num(s.vq)?`${num(s.vq)}+ ${$$(num(s.v))}`:'';
 function sheet(){
-  $('sheet').innerHTML='<h2>Comp sheet</h2>'+(L.length?L.map((it,i)=>{const v=verdict(it,it.qty);return `<div class="li"><h3>${esc(it.name||it.sku)}</h3><p>${it.sku?'SKU '+esc(it.sku)+', ':''}quantity ${it.qty}</p><p class="${v&&v.c==='win'?'good':'warn'}">${esc(v?v.t:'')}</p><p>${v?v.j.a.map(x=>`${esc(x.n)} <b>${$$(x.e)}</b>`).join(', '):''}</p><button class="lk" data-e="${i}">Edit</button><button class="lk" data-x="${i}">Remove</button></div>`}).join('')+'<div class="acts"><button class="btn main" id="copy">Copy</button><button class="btn" id="print">Print</button><button class="btn" id="bid">Send to Bidroom</button><button class="btn" id="clear">Clear</button></div>':'<p class="none">Nothing here yet. Items you add stay on this device, ready to copy or print.</p>');
+  $('sheet').innerHTML='<h2>Comp sheet</h2>'+(L.length?L.map((it,i)=>{const v=verdict(it,it.qty);return `<div class="li"><h3>${esc(it.name||it.sku)}</h3><p>${it.sku?'SKU '+esc(it.sku)+', ':''}quantity ${it.qty}</p><p class="${v&&v.c==='win'?'good':'warn'}">${esc(v?v.t:'')}</p><p>${v?v.j.a.map(x=>`${esc(x.n)} <b>${$$(x.e)}</b>`).join(', '):''}</p><button class="lk" data-e="${i}" aria-label="Edit ${esc(it.name)}">Edit</button><button class="lk" data-x="${i}" aria-label="Remove ${esc(it.name)}">Remove</button></div>`}).join('')+'<div class="acts"><button class="btn main" id="copy">Copy</button><button class="btn" id="print">Print</button><button class="btn" id="bid">Send to Bidroom</button><button class="btn" id="clear">Clear</button></div>':'<p class="none">Nothing here yet. Items you add stay on this device, ready to copy or print.</p>');
 }
 $('sheet').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -235,7 +235,7 @@ function week(){
     const done=T.rows.filter(r=>L.some(x=>x.sku===r.sku)).length;let c='';
     $('wkN').textContent=T.n+(done?` ${done} of ${T.rows.length} are on your comp sheet.`:'');
     $('tb').innerHTML=T.rows.filter(hit).map(r=>{const h=c!==r.cat?`<tr class="ct"><td colspan="5">${esc(cat(c=r.cat))}</td></tr>`:'',mine=L.find(x=>x.sku===r.sku),v=mine&&verdict(mine,mine.qty);
-      return h+`<tr><td colspan="4"><h3>${esc(r.name)}</h3><small>SKU ${esc(r.sku)}</small>${v?`<small class="${v.c==='win'?'good':'warn'}">${esc(v.t)}</small>`:''}</td><td><button class="btn" data-u="${W.indexOf(r)}">Comp this</button></td></tr>`}).join('')||'<tr><td>No items match.</td></tr>';
+      return h+`<tr><td colspan="4"><h3>${esc(r.name)}</h3><small>SKU ${esc(r.sku)}</small>${v?`<small class="${v.c==='win'?'good':'warn'}">${esc(v.t)}</small>`:''}</td><td><button class="btn" data-u="${W.indexOf(r)}" aria-label="Comp ${esc(r.name)}">Comp this</button></td></tr>`}).join('')||'<tr><td>No items match.</td></tr>';
     return;
   }
   const rs=T.rows.map(r=>({r,j:judge(r,vol?BIG:1)})).filter(x=>hit(x.r)&&(!$('beat').checked||x.j.gap>0));

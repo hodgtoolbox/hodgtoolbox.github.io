@@ -274,6 +274,8 @@ header{padding:10px max(20px,calc((100% - 1160px)/2))}
 .pi-type button[aria-pressed=true]{background:var(--t-fill);color:#fff;font-weight:600}
 .pi-more button{border:0;background:none;color:var(--t-act);font-weight:600;font-size:15px;min-height:40px;padding:0 6px;cursor:pointer}
 .pi-warn{color:var(--t-warn)}
+.pi-link{margin-top:8px;min-height:44px;padding:0 14px;border-radius:6px;border:1.5px solid var(--t-act);background:var(--t-sheet);color:var(--t-act);font:600 15px var(--t-font);cursor:pointer}
+.pi-linked{margin-top:4px;color:var(--t-good);font-size:14px;font-weight:600}
 .parse-count{font-size:16px}
 }
 @media screen and (max-width:560px){.parse-item{display:block}.pi-side{display:flex;justify-content:space-between;align-items:center;margin-top:8px}.modal-bg{padding:16px 10px}.modal{padding:16px}}
@@ -816,14 +818,17 @@ function showParsePreview(){
   var n=pendingParsed.length,bad=pendingParsed.filter(function(l){return l.check;}).length,html='Found <b>'+n+'</b> item'+(n!==1?'s':'')+'.';
   if(bad)html+=' Please check the '+(bad>1?bad+' marked ones':'marked one')+'.';
   if(pendingByHand.length)html+=' '+pendingByHand.length+' file'+(pendingByHand.length>1?'s':'')+' couldn&#39;t be read, so you&#39;ll type '+(pendingByHand.length>1?'those':'that one')+' in next.';
-  if(pendingStartCard&&!pendingParsed.some(function(l){return l.rlIds;}))html+=' <b class="pi-warn">None of these is '+esc(pendingStartCard.name)+'.</b>';
+  var unlinked=pendingStartCard&&!pendingParsed.some(function(l){return l.linked;});
+  if(unlinked)html+=' <b class="pi-warn">None of these matched '+esc(pendingStartCard.name)+' by itself. If one of them is its tag, tap <i>It&#39;s this one</i> on it.</b>';
   document.getElementById('parseCount').innerHTML=html;
   document.getElementById('parsePreview').innerHTML=pendingParsed.map(function(l,i){
     var b=function(t,s){return '<button type="button" data-pi="type" data-i="'+i+'" data-v="'+t+'" aria-pressed="'+(l.type===t)+'">'+s+'</button>';};
     return '<div class="parse-item'+(l.check?' pi-check':'')+'"><div class="parse-item-info">'+
       (l.edit?'<label>Product name<input type="text" data-pf="name" data-i="'+i+'" value="'+esc(l.name)+'"></label><label>SKU<input type="text" inputmode="numeric" data-pf="sku" data-i="'+i+'" value="'+esc(displaySku(l.sku))+'"></label>'
         :'<div class="pi-name">'+esc(l.name)+'</div><div class="pi-sku">SKU '+esc(displaySku(l.sku))+'</div>')+
-      '<div class="pi-price">'+priceLine(l)+(l.tags>1?', '+l.tags+' tags':'')+(here(l)?'. Replaces the one here now.':'')+'</div></div>'+
+      '<div class="pi-price">'+priceLine(l)+(l.tags>1?', '+l.tags+' tags':'')+(here(l)?'. Replaces the one here now.':'')+'</div>'+
+      (l.linked&&pendingStartCard?'<div class="pi-linked">Tag for this card'+(l.tagSku?', scanned as SKU '+esc(displaySku(l.tagSku)):'')+'</div>':'')+
+      (unlinked?'<button type="button" class="pi-link" data-pi="link" data-i="'+i+'">It&#39;s this one</button>':'')+'</div>'+
       '<div class="pi-side"><div class="pi-type" role="group" aria-label="Kind of tag">'+b('label','Label')+b('bintag','Bin tag')+'</div>'+
       '<div class="pi-more"><button type="button" data-pi="edit" data-i="'+i+'">'+(l.edit?'Done':'Edit')+'</button><button type="button" data-pi="skip" data-i="'+i+'">Leave out</button></div></div></div>';
   }).join('');
@@ -835,6 +840,7 @@ document.getElementById('parsePreview').addEventListener('click',function(e){
   var i=+b.dataset.i,l=pendingParsed[i];
   if(b.dataset.pi==='type')l.type=b.dataset.v;
   else if(b.dataset.pi==='edit'){l.edit=!l.edit;if(!l.edit)l.check=false;}
+  else if(b.dataset.pi==='link'){if(pendingStartCard)linkTo(l,pendingStartCard);}
   else{pendingParsed.splice(i,1);if(!pendingParsed.length){closeModal('parseModal');nextByHand();return;}}
   showParsePreview();
 });
@@ -1200,11 +1206,16 @@ function linkToStarted(parsed,card,f){
   var d=skuDigits(card.sku);
   var hit=list.find(function(l){return d&&skuDigits(l.sku)===d&&(!isOpenSku(d)||sameProduct(l.name,card.name));})||
     list.find(function(l){return sameName(l.name,card.name);})||(list.length===1&&(list[0].check||!d)?list[0]:null);
-  if(!hit)return list;
-  if(d&&skuDigits(hit.sku)!==d){hit.tagSku=hit.sku;hit.sku=displaySku(d);}
-  if(hit.name!==card.name){hit.tagName=hit.name;hit.name=cleanName(card.name);}
-  if(card.links&&card.links.length)hit.rlIds=card.links.slice();
+  if(hit)linkTo(hit,card);
   return list;
+}
+// This scanned tag is the card's item: it takes the card's SKU, name and Ray's List number, keeping what was scanned
+function linkTo(hit,card){
+  var d=skuDigits(card.sku);
+  if(d&&skuDigits(hit.sku)!==d){hit.tagSku=hit.tagSku||hit.sku;hit.sku=displaySku(d);}
+  if(hit.name!==card.name){hit.tagName=hit.tagName||hit.name;hit.name=cleanName(card.name);}
+  if(card.links&&card.links.length)hit.rlIds=card.links.slice();
+  hit.linked=true;hit.check=false;hit.edit=false;
 }
 // Pure: building materials listings on Ray's List that have no listing on this page yet, one card per SKU
 // (one card per Ray's List listing when several listings share a SKU)

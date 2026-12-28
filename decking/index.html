@@ -397,7 +397,7 @@ document.querySelector('.panes').addEventListener('click',e=>{const b=e.target.c
   if(d.act==='clear'){const old=JSON.stringify(L);L={job:'',r:[]};changed();toast('Guest list cleared',()=>{L=JSON.parse(old);changed()})}
 });
 document.querySelector('.panes').addEventListener('input',e=>{const t=e.target;if(t.id==='job'){L.job=t.value;ls.set(L)}else if(t.dataset.f){const s=cur();s.calc[t.dataset.f]=t.value;t.closest('.tool').querySelector('.res').innerHTML=calc(s)}});
-document.querySelector('.panes').addEventListener('change',e=>{const t=e.target,p=t.closest('.step');if(p)setQ(p.dataset.key,t.value);else if(t.tagName==='SELECT'){const k=t.closest('.line').dataset.line;row(k).l=+t.value;refresh(k)}});
+document.querySelector('.panes').addEventListener('change',e=>{const t=e.target,p=t.closest('.step');if(p&&t.value.trim()===''){const x=row(p.dataset.key);if(x)t.value=x.q;return}if(p)setQ(p.dataset.key,t.value);else if(t.tagName==='SELECT'){const k=t.closest('.line').dataset.line;row(k).l=+t.value;refresh(k)}});
 document.querySelector('.panes').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('.step'))e.target.blur()});
 $('mid').addEventListener('toggle',e=>{if(e.target.dataset.tool)cur()[e.target.dataset.tool]=e.target.open},true);
 

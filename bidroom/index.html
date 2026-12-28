@@ -89,7 +89,7 @@ small{display:block;font-size:14.5px;line-height:1.3;color:var(--t-soft)}
 .prn{display:none}
 @media(max-width:940px){.two{grid-template-columns:minmax(0,1fr);gap:0}.job{grid-template-columns:minmax(0,1fr) auto}.job .sv{grid-column:1/-1;display:flex;gap:8px;align-items:end}.job .sv>div{flex:1}}
 @media(min-width:941px){.job .sv{display:contents}}
-@media(max-width:860px){
+@media(max-width:1020px){
 .page{padding:18px 12px 96px}.box{padding:14px;margin-bottom:14px}
 #items thead{display:none}
 #items,#items tbody{display:block}
@@ -303,8 +303,9 @@ function answer(){
 const at=e=>rows.find(r=>r.id==e.target.closest('tr')?.dataset.id);
 $('tb').addEventListener('input',e=>{const r=at(e),k=e.target.dataset.k;if(!r||!k)return;if(k==='cost')setCost(r,e.target.value);else r[k]=e.target.value;if(k==='retail')r.origRetail=r.retail;calcAll()});
 $('tb').addEventListener('change',e=>{const r=at(e),k=e.target.dataset.k;if(r&&(k==='retail'||k==='cost')&&num(r[k])){r[k]=e.target.value=dec(C(r[k]));if(k==='retail')r.origRetail=r.retail;draft()}if(r&&e.target.dataset.k==='sku'&&!r.desc.trim()&&nameOf(r.sku)){r.desc=nameOf(r.sku);e.target.closest('tr').querySelector('[data-k=desc]').value=r.desc;draft()}});
-$('tb').addEventListener('click',e=>{if(!e.target.closest('[data-x]'))return;const r=at(e),i=rows.indexOf(r);rows.splice(i,1);if(!rows.length)rows.push(row());render()});
-$('tb').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const i=rows.indexOf(at(e));let k=e.target.dataset.k;if(i===rows.length-1){rows.push(row());render();k='sku'}focus(i+1,k)});
+$('tb').addEventListener('click',e=>{if(!e.target.closest('[data-x]'))return;const r=at(e),i=rows.indexOf(r),was=rows.slice(),wasCuts=cuts;rows.splice(i,1);if(!rows.length)rows.push(row());render();
+  if(used(r))TB.toast('Line removed',()=>{rows=was;cuts=wasCuts;render()})});
+$('tb').addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.dataset.k)return;e.preventDefault();const i=rows.indexOf(at(e));let k=e.target.dataset.k;if(i===rows.length-1){rows.push(row());render();k='sku'}focus(i+1,k)});
 const focus=(i,k)=>$('tb').children[i]?.querySelector(`[data-k=${k}]`)?.focus();
 // Paste a column, or a block of cells, straight from a spreadsheet
 $('tb').addEventListener('paste',e=>{
@@ -482,7 +483,9 @@ const d0=get('bidroom-draft',null);
 if(d0&&d0.rows?.length){unpack(d0);lastSaved=d0.lastSaved||'';list(d0.open)}else{unpack({});rows=[row(),row(),row()];list();mark()}
 drawCt();render();ready=true;
 $('saved').addEventListener('mousedown',learn);addEventListener('storage',()=>{learn();list($('saved').value)});
-Promise.all(['pool','sunday'].map(f=>fetch(`../comp/${f}.json`).then(r=>r.ok?r.json():0).catch(()=>0))).then(a=>{a.forEach(j=>j&&j.items.forEach(x=>names[key(x.sku)]=x.desc));inbox()});
+// Items another tool sent show once the item names are in, or after a moment on a slow signal
+let inboxDone=0;const inboxOnce=()=>{if(!inboxDone){inboxDone=1;inbox()}};setTimeout(inboxOnce,1500);
+Promise.all(['pool','sunday'].map(f=>fetch(`../comp/${f}.json`).then(r=>r.ok?r.json():0).catch(()=>0))).then(a=>{a.forEach(j=>j&&Array.isArray(j.items)&&j.items.forEach(x=>names[key(x.sku)]=x.desc));inboxOnce()});
 </script>
 <script src="../assets/toolbox.js"></script>
 </body>
